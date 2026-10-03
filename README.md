@@ -12,6 +12,7 @@ BeetleCode's pipeline for short-form explainer reels. It turns a script into an 
 ./rk down                                 # delete the Colab VM
 ```
 
+Setup (Colab CLI, authentication, configuration, troubleshooting): **[USER_GUIDE.md](USER_GUIDE.md)**.
 Full workflow, conventions and gotchas: **[PLAYBOOK.md](PLAYBOOK.md)**.
 For Claude Code: the `make-reel` skill (`skill/SKILL.md`, linked into `~/.claude/skills/make-reel`).
 

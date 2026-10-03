@@ -13,6 +13,7 @@ this machine only edits files and orchestrates. See PLAYBOOK.md for the full wor
   rk jobs [--kill] | rk log <job> | rk status | rk down [--all]
 
 Global: --session NAME (default $RK_SESSION or "reelkit"), --gpu T4 (only when creating a session).
+Env: RK_COLAB_AUTH=adc|oauth2 passes --auth to every colab call (default: the CLI's own default).
 """
 import argparse, base64, hashlib, io, json, os, re, shutil, struct, subprocess, sys, tarfile, time
 from pathlib import Path
@@ -38,9 +39,10 @@ def die(msg):
 
 def colab(*args, timeout=120, tries=4, check=True):
     """Run a colab CLI command, retrying transient network failures (the VPS<->Colab link drops now and then)."""
-    cmd = ["colab", *args]
+    auth = ["--auth", os.environ["RK_COLAB_AUTH"]] if os.environ.get("RK_COLAB_AUTH") else []  # oauth2 | adc
+    cmd = ["colab", *auth, *args]
     if args and args[0] not in ("sessions", "new"):
-        cmd[2:2] = ["-s", ARGS.session]
+        cmd[2 + len(auth):2 + len(auth)] = ["-s", ARGS.session]
     out = ""
     for i in range(tries):
         try:
