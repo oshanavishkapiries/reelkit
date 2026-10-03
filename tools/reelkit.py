@@ -62,7 +62,7 @@ def colab(*args, timeout=120, tries=4, check=True):
 
 def sessions():
     out = colab("sessions", check=False)
-    return dict(re.findall(r"^\[([^\]]+)\]\s+(\S+)", out, re.M))
+    return {k: v for k, v in re.findall(r"^\[([^\]]+)\]\s+(\S+)", out, re.M) if k != "colab"}  # "[colab] ..." lines are CLI messages
 
 
 def ensure_session():
