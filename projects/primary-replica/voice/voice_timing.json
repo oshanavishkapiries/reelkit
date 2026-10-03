@@ -1,0 +1,47 @@
+{
+ "voice": "af_heart",
+ "total": 181.4,
+ "speech_end": 179.9,
+ "scenes": [
+  {
+   "scene": 1,
+   "start": 0.0,
+   "duration": 14.78
+  },
+  {
+   "scene": 2,
+   "start": 15.38,
+   "duration": 18.9
+  },
+  {
+   "scene": 3,
+   "start": 34.88,
+   "duration": 23.85
+  },
+  {
+   "scene": 4,
+   "start": 59.33,
+   "duration": 17.02
+  },
+  {
+   "scene": 5,
+   "start": 76.95,
+   "duration": 45.77
+  },
+  {
+   "scene": 6,
+   "start": 123.33,
+   "duration": 20.57
+  },
+  {
+   "scene": 7,
+   "start": 144.5,
+   "duration": 22.3
+  },
+  {
+   "scene": 8,
+   "start": 167.4,
+   "duration": 12.5
+  }
+ ]
+}

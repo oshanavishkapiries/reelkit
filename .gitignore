@@ -1,0 +1,6 @@
+# generated / downloaded; rebuild with rk voice|words|sync|stills|render
+projects/*/build/
+.rk-cache/
+node_modules/
+__pycache__/
+*.mp4

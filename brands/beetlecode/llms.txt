@@ -1,0 +1,34 @@
+# BeetleCode (BEETLECODE (PVT) LTD)
+> Code Smart. Build Strong. Grow Digital.
+
+BeetleCode is an enterprise technology company that architects and delivers resilient, AI-driven digital ecosystems, custom full-stack software, Internet of Things (IoT) solutions, and data-driven digital growth systems.
+
+## Core Capabilities & Solutions
+- [Software Development](https://beetlecode.com/solutions/software-development): Microservices, enterprise web applications, REST/GraphQL APIs, Next.js/React frontends, Node.js & Spring Boot backends, PostgreSQL/Prisma database engineering.
+- [Internet of Things (IoT)](https://beetlecode.com/solutions/internet-of-things): Connected hardware architectures, real-time edge telemetry, MQTT/WebSocket streaming, industrial sensor automation.
+- [Digital Marketing & SEO/AEO](https://beetlecode.com/solutions/digital-marketing): Data-driven search engine optimization, Answer Engine Optimization (AEO) for AI search, performance campaigns, conversion analytics.
+
+## Flagship Case Studies & Products
+- [EDIFLIX LMS Platform](https://beetlecode.com/projects/ediflix-lms): Enterprise-grade multi-tenant learning management system with hierarchical curriculum builders, automated recurring billing, real-time SSE telemetry, and adaptive video streaming.
+- [EDIFLIX Streaming Hub](https://beetlecode.com/projects/ediflix-stream-hub): High-concurrency video delivery infrastructure with multi-provider failover.
+- [EDIFLIX Examination Engine](https://beetlecode.com/projects/ediflix-exam-studio): Proctored online assessment studio with automated grading.
+- [EDIFLIX Enterprise Suite](https://beetlecode.com/projects/ediflix-enterprise-suite): Higher education distance learning suite with institute white-labeling.
+
+## Careers & Culture
+- [Careers Portal](https://beetlecode.com/careers): Active hiring for engineering roles including Intern Backend Developer (Node.js / Spring Boot), Intern Frontend Developer (Next.js / React 19), and Intern PM & QA Engineer (Playwright / Agile).
+- Engineering culture emphasizes decoupled architecture, strict type safety, clean code reviews, and remote-first collaboration.
+
+## Technical Insights & Research
+- [Blog & Knowledge Base](https://beetlecode.com/blog): Articles covering Transformer architectures in ChatGPT, AI search engine dynamics (Perplexity vs traditional SEO), IoT edge telemetry, and enterprise software engineering.
+
+## Legal & Compliance
+- [Privacy Policy](https://beetlecode.com/privacy-policy): Transparent data governance, GDPR compliance, and encryption standards.
+- [Terms & Conditions](https://beetlecode.com/terms): Service level agreements and intellectual property terms.
+
+## Company Details
+- **Legal Name**: BEETLECODE (PVT) LTD
+- **Brand**: BeetleCode
+- **Website**: https://beetlecode.com
+- **Contact**: info@beetlecode.com / https://beetlecode.com/contact
+- **Primary Color**: #fa0913 (BeetleCode Red)
+- **Base Font**: Instrument Sans (body), Inter Tight (headings)
