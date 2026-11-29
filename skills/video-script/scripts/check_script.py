@@ -57,7 +57,7 @@ def main():
         print("  FIX: ", e)
     if errors:
         sys.exit(1)
-    print("script OK. Next: /reelkit:video-voice (or start scenes on draft timing with /reelkit:video-scenes)")
+    print("script OK. Next: the video-voice skill (skills/video-voice) (or start scenes on draft timing with the video-scenes skill (skills/video-scenes))")
 
 
 if __name__ == "__main__":

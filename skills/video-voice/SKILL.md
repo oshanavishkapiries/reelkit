@@ -1,6 +1,6 @@
 ---
 name: video-voice
-description: Generate the AI voice-over (local Kokoro TTS) and word-level timings (local faster-whisper) for a reelkit video project. Use when the user runs /reelkit:video-voice, approves a script, changes the script text, or wants a different voice or speed.
+description: Generate the AI voice-over (local Kokoro TTS) and word-level timings (local faster-whisper) for a reelkit video project. Use when the user asks for the reelkit video-voice step (/reelkit:video-voice in Claude Code), approves a script, changes the script text, or wants a different voice or speed.
 argument-hint: "<slug> [--voice <name>]"
 ---
 
@@ -24,12 +24,12 @@ python3 skills/video-voice/scripts/voice.py <slug> --words-only       # redo onl
 python3 skills/video-voice/scripts/voice.py --list-voices
 ```
 
-If it says the voice tools are not installed, run `/reelkit:setup` first.
+If it says the voice tools are not installed, run the **setup** skill first.
 
 ## After recording
 
 1. Report the length against the target and the platform cap. If it's far off, offer to:
-   - trim or extend the script (`/reelkit:video-script`), or
+   - trim or extend the script (the **video-script** skill), or
    - change `voice.speed` in `script.json` (0.9–1.15 still sounds natural) and re-record.
 2. Check the key phrases. `voice.py` ends with a sync, which fails if a key's words were not heard. Whisper spells some words its own way, for example a brand name like "BeetleCode" can come out as "Beatle Code".
    - Look the phrase up in `voice/word_timings.txt`.
@@ -42,4 +42,4 @@ If it says the voice tools are not installed, run `/reelkit:setup` first.
 - Any change to the script text needs a new voice-over. Until it's re-recorded, reelkit falls back to draft timing and says so.
 - `voice/` lives in the gitignored project folder, like the rest of `projects/`.
 
-Next step: `/reelkit:video-scenes`.
+Next step: the **video-scenes** skill.

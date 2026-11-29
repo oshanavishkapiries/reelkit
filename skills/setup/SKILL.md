@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Install and check everything reelkit needs to make videos locally (Node, Remotion, a Chrome browser, Kokoro TTS, Whisper). Use when the user runs /reelkit:setup, sets reelkit up on a new machine, or when another reelkit skill reports missing dependencies.
+description: Install and check everything reelkit needs to make videos locally (Node, Remotion, a Chrome browser, Kokoro TTS, Whisper). Use when the user asks for the reelkit setup step (/reelkit:setup in Claude Code), sets reelkit up on a new machine, or when another reelkit skill reports missing dependencies.
 argument-hint: "[--check]"
 ---
 
@@ -17,7 +17,7 @@ Run scripts from there.
    `python3 skills/setup/scripts/setup.py --check`
 2. If anything is `[MISS]`, run the full install (safe to re-run; it skips what is already there):
    `python3 skills/setup/scripts/setup.py`
-   It takes a few minutes the first time: npm install (~180 packages), Python packages, and about 800 MB of voice models. Run it in the background and report progress.
+   It takes a few minutes the first time: npm install (~180 packages), Python packages, and about 800 MB of voice models. Run it as a background process if your agent supports that, and report progress.
 3. Show the user the final summary.
 
 ## What it installs
@@ -42,8 +42,8 @@ Settings go to `.reelkit/config.json`. The whole `.reelkit/` folder is local and
 ## When something fails
 
 - **Node missing or too old:** the user installs Node.js LTS, then re-run.
-- **apt needs a password:** give the user the printed `sudo apt-get install ...` line and ask them to run it with the `!` prefix.
+- **apt needs a password:** give the user the printed `sudo apt-get install ...` line and ask them to run it in their terminal (in Claude Code: type it with the `!` prefix).
 - **pip or venv failure on Debian/Ubuntu:** `sudo apt install python3-venv`, or install `uv`, then re-run.
 - **A model download fails:** re-run. Partial downloads resume from scratch, and finished files are kept.
 
-Next step: `/reelkit:video-script`.
+Next step: the **video-script** skill.

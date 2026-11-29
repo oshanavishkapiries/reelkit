@@ -253,7 +253,7 @@ def main():
     print("\nSummary\n" + "\n".join(report))
     if any(f"[{NO}]" in r for r in report):
         sys.exit(1)
-    print("\nreelkit is ready. Next: /reelkit:video-script")
+    print("\nreelkit is ready. Next: the video-script skill (skills/video-script)")
 
 
 if __name__ == "__main__":

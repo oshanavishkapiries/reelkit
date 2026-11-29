@@ -69,7 +69,7 @@ def browser_args():
 
 def require_engine():
     if not (ENGINE / "node_modules" / "remotion").exists():
-        die("engine dependencies are missing. Run /reelkit:setup first (python3 skills/setup/scripts/setup.py).")
+        die("engine dependencies are missing. Run the setup skill (skills/setup) first (python3 skills/setup/scripts/setup.py).")
 
 
 def remotion(args, project_dir, **kw):
@@ -88,7 +88,7 @@ def slugify(s):
 def project(slug):
     d = PROJECTS / slug
     if not (d / "script.json").exists():
-        die(f"no project at {d}. Create one with /reelkit:video-script.")
+        die(f"no project at {d}. Create one with the video-script skill (skills/video-script).")
     return d, read_json(d / "script.json")
 
 
@@ -201,7 +201,7 @@ def voice_state(d, script):
         if len(timing["scenes"]) == len(script["scenes"]):
             return timing, read_json(vd / "words.json")["words"], True
         say(f"voice-over has {len(timing['scenes'])} scenes but script.json has {len(script['scenes'])}: "
-            "using DRAFT timing until you re-run /reelkit:video-voice")
+            "using DRAFT timing until you re-run the video-voice skill (skills/video-voice)")
     timing, words = draft_timing(script)
     return timing, words, False
 
@@ -226,7 +226,7 @@ def sync(slug, quiet=False, strict=False):
     sd, st = style(s.get("style") or styles_index()["default"])
     timing, words, real = voice_state(d, s)
     if strict and not real:
-        die("no voice-over for the current script. Run /reelkit:video-voice first (or pass --allow-draft).")
+        die("no voice-over for the current script. Run the video-voice skill (skills/video-voice) first (or pass --allow-draft).")
     starts = [x["start"] for x in timing["scenes"]]
 
     # brand (optional): a logo for the outro
@@ -282,7 +282,7 @@ def sync(slug, quiet=False, strict=False):
 
     scenes = scene_files(d)
     if strict and len(scenes) != len(starts):
-        die(f"{len(scenes)} scene files (scenes/S1.tsx..) but {len(starts)} script scenes. Run /reelkit:video-scenes.")
+        die(f"{len(scenes)} scene files (scenes/S1.tsx..) but {len(starts)} script scenes. Run the video-scenes skill (skills/video-scenes).")
 
     # public/: voice-over, logo, project assets
     pub = d / "build" / "public"

@@ -1,6 +1,6 @@
 ---
 name: video-scenes
-description: Create and iterate on a reelkit video's animated scenes with Remotion, in a chosen visual style, previewed live in Remotion Studio (dev mode, never a final render). Use when the user runs /reelkit:video-scenes, wants to build, change or restyle scenes, change the look, or preview the video.
+description: Create and iterate on a reelkit video's animated scenes with Remotion, in a chosen visual style, previewed live in Remotion Studio (dev mode, never a final render). Use when the user asks for the reelkit video-scenes step (/reelkit:video-scenes in Claude Code), wants to build, change or restyle scenes, change the look, or preview the video.
 argument-hint: "<slug> [style]"
 ---
 
@@ -8,14 +8,14 @@ argument-hint: "<slug> [style]"
 
 This is where most of the work happens. You write `projects/<slug>/scenes/S<n>.tsx`, one React component per script scene, and the user watches it live in Remotion Studio.
 
-**Dev mode only.** This skill never renders a video file. The final MP4 is `/reelkit:video-render`.
+**Dev mode only.** This skill never renders a video file. The final MP4 is the **video-render** skill.
 
 The reelkit root is two folders up from this skill's directory. Run scripts from there.
 
 ## 1. Choose the style
 
 1. Read `styles/index.json`.
-2. If `script.json` has no `"style"` and the user did not name one, ask with AskUserQuestion. Offer each style's name, summary and best-for, and mark the one that fits the brief as recommended.
+2. If `script.json` has no `"style"` and the user did not name one, ask the user (question tool if your agent has one, otherwise in chat). Offer each style's name, summary and best-for, and mark the one that fits the brief as recommended.
 3. Set it, and create stub scenes for any scene that has no file yet:
    `python3 skills/video-scenes/scripts/scaffold.py <slug> --style <id>`
 4. Read `styles/<id>/guidelines.md` and follow it for every scene you write.
@@ -24,7 +24,7 @@ You can switch styles at any time with the same command. Scenes that only use th
 
 ## 2. Start dev mode
 
-Run it in the background, because it keeps running:
+It keeps running, so start it as a background process if your agent supports that. Otherwise ask the user to run it in a separate terminal:
 
 ```
 python3 skills/video-scenes/scripts/dev.py <slug> [--port 3000] [--no-open]
@@ -99,7 +99,7 @@ Look at single frames yourself before asking the user. This renders snapshots, n
 python3 skills/video-scenes/scripts/snapshot.py <slug> 1.5 4.2 9.8 --safe
 ```
 
-1. Read the PNGs in `projects/<slug>/build/snapshots/`.
+1. Look at the PNGs (open them as images; if your model can't see images, skip to step 4 and ask the user) in `projects/<slug>/build/snapshots/`.
 2. Pick times that cover every scene plus the busiest moments.
 3. Fix overlaps, clipping, safe-area violations and text that is too small.
 4. Then ask the user to review in Studio.
@@ -107,8 +107,8 @@ python3 skills/video-scenes/scripts/snapshot.py <slug> 1.5 4.2 9.8 --safe
 ## 5. Iterate
 
 - Apply the user's feedback to the scene files. Studio reloads.
-- **Script text changes:** edit `script.json`, then re-record with `/reelkit:video-voice`.
+- **Script text changes:** edit `script.json`, then re-record with the **video-voice** skill.
 - **Restyle:** `scaffold.py <slug> --style <id>`.
 - **A new style:** copy `styles/<id>/`, edit `theme.json` and `guidelines.md`, and add the entry to `styles/index.json`.
 
-When the user is happy, stop Studio and go to `/reelkit:video-render`.
+When the user is happy, stop Studio and go to the **video-render** skill.

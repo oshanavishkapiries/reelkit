@@ -1,6 +1,6 @@
 ---
 name: video-render
-description: Render the final reelkit video file (MP4/WebM/MOV) to a folder the user chooses. Use when the user runs /reelkit:video-render, says the video is done or approved, or asks to export or download the video.
+description: Render the final reelkit video file (MP4/WebM/MOV) to a folder the user chooses. Use when the user asks for the reelkit video-render step (/reelkit:video-render in Claude Code), says the video is done or approved, or asks to export or download the video.
 argument-hint: "<slug> [output folder]"
 ---
 
@@ -11,7 +11,7 @@ The reelkit root is two folders up from this skill's directory. Run scripts from
 
 ## 1. Ask before rendering
 
-Use AskUserQuestion for anything not already given:
+Ask the user for anything not already given (question tool if your agent has one, otherwise in chat):
 - **Output folder** for the video. Suggest `~/Videos/reelkit` or the current folder. This is required.
 - **File name.** Default `<slug>.mp4`.
 - **Quality:**
@@ -28,7 +28,7 @@ Also confirm in one line that the user has approved the scenes in Studio. A rend
 
 ## 2. Render
 
-Run it in the background:
+It takes minutes, so run it as a background process if your agent supports that, or ask the user to run it in a terminal:
 
 ```
 python3 skills/video-render/scripts/render.py <slug> --out "<folder>" [--name <file>] [--quality high] [--codec h264]

@@ -1,0 +1,58 @@
+# AGENTS.md: reelkit
+
+Instructions for AI coding agents (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Aider, …).
+
+reelkit makes short explainer videos locally:
+1. Interview the user and write a script.
+2. Record an AI voice-over (Kokoro TTS) and word timings (faster-whisper).
+3. Build animated scenes in Remotion.
+4. Render the final video.
+
+All work happens through Python/Node scripts in `skills/*/scripts/`. Each step's full instructions are in a `SKILL.md` file in the Agent Skills format.
+
+## Workflow
+
+When the user asks for one of these steps, **read that step's `SKILL.md` first and follow it**.
+
+| Step | Read | Claude Code command | Typical trigger |
+|---|---|---|---|
+| 1. setup | `skills/setup/SKILL.md` | `/reelkit:setup` | first use on a machine, missing dependencies |
+| 2. script | `skills/video-script/SKILL.md` | `/reelkit:video-script` | "make a video about X", new video, rewrite script |
+| 3. voice | `skills/video-voice/SKILL.md` | `/reelkit:video-voice` | script approved or changed, other voice/speed |
+| 4. scenes | `skills/video-scenes/SKILL.md` | `/reelkit:video-scenes` | build or change scenes, change style, preview |
+| 5. render | `skills/video-render/SKILL.md` | `/reelkit:video-render` | video approved, export, final file |
+
+```
+setup ─► video-script ─► video-voice ─► video-scenes (live preview, iterate) ─► video-render
+```
+
+Run every script from the repository root, for example:
+`python3 skills/video-voice/scripts/voice.py <slug>`
+
+The scripts print what to do next.
+
+## Rules
+
+- **Everything runs locally.** Don't add cloud GPUs, Colab or paid APIs unless the user asks.
+- **Never commit project output.** `projects/` (scripts, voice, scenes, builds, videos) and `.reelkit/` (venv, models, config) are gitignored. Keep it that way.
+- **The scenes step is preview only.** It runs Remotion Studio (`dev.py`) and may take single-frame PNG snapshots (`snapshot.py`) to check layout, but it never renders a video. Only the render step renders, and only once the user has approved the scenes.
+- **Ask the user** at these points; don't guess:
+  - the interview answers (platform, duration, …)
+  - the visual style, if none is set
+  - the output folder before rendering
+
+  Use your agent's question tool if it has one, otherwise ask in chat.
+- **Long-running commands** (setup, `dev.py`, `render.py`): start them as background processes if your agent supports that. Otherwise ask the user to run them in a separate terminal.
+- **Scene code rules** are in `skills/video-scenes/SKILL.md` and `styles/<id>/guidelines.md`. In short:
+  - time animations with `cue('spoken words')`
+  - stay in the safe area, centred on `CX`
+  - use only the semantic colours `C.*`
+  - nothing under 30 px
+
+## Map
+
+- `core/rk.py`: shared Python (paths, config, project loading, `sync` code generation)
+- `engine/`: the single Remotion project for all videos. `RK_PROJECT` selects the project.
+- `styles/`: `index.json` registry, plus `theme.json` and `guidelines.md` per style
+- `brands/`: optional outro logos
+- `README.md`: the human overview

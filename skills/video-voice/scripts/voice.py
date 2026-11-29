@@ -30,7 +30,7 @@ def main():
     v = rk.config().get("voice")
     py = Path(v["python"]) if v else rk.venv_python()
     if not py.exists():
-        rk.die("voice tools are not installed. Run /reelkit:setup.")
+        rk.die("voice tools are not installed. Run the setup skill (skills/setup).")
     models = Path(v["models"]) if v else rk.STATE / "models"
     if a.list_voices:
         code = ("from kokoro_onnx import Kokoro; k = Kokoro(r'%s', r'%s'); print(' '.join(sorted(k.get_voices())))"

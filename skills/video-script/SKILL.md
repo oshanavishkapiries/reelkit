@@ -1,6 +1,6 @@
 ---
 name: video-script
-description: Plan and write the voice-over script for a new reelkit video by interviewing the user (goal, target platform, aspect ratio, duration, audience, tone, key points). Use when the user runs /reelkit:video-script, wants to start a new video or reel, or wants to rewrite an existing video's script.
+description: Plan and write the voice-over script for a new reelkit video by interviewing the user (goal, target platform, aspect ratio, duration, audience, tone, key points). Use when the user asks for the reelkit video-script step (/reelkit:video-script in Claude Code), wants to start a new video or reel, or wants to rewrite an existing video's script.
 argument-hint: "[topic]"
 ---
 
@@ -11,7 +11,7 @@ The reelkit root is two folders up from this skill's directory. Run scripts from
 
 ## 1. Interview the user
 
-Use the AskUserQuestion tool. Ask in two or three rounds, not one long form. Skip anything the user already said.
+Ask with your agent's question tool if it has one (AskUserQuestion in Claude Code), otherwise in chat. Ask in two or three rounds, not one long form. Skip anything the user already said.
 
 **Round 1: format**
 - **Target platform:** Instagram Reels, TikTok, YouTube Shorts, YouTube (landscape), LinkedIn, or square feed. The ids are in `engine/platforms.json`.
@@ -28,7 +28,7 @@ Use the AskUserQuestion tool. Ask in two or three rounds, not one long form. Ski
 - **Voice:** `af_heart` (US female, default), `am_michael` (US male), `bf_emma` (UK female) or `bm_george` (UK male). Run `python3 skills/video-voice/scripts/voice.py --list-voices` for all of them.
 - **Speed:** 1.0 by default. 1.1 suits energetic, 0.95 calm.
 
-The visual style is chosen later in `/reelkit:video-scenes`. If the user already names one, pass `--style`.
+The visual style is chosen later in the **video-scenes** skill. If the user already names one, pass `--style`.
 
 ## 2. Create the project
 
@@ -70,4 +70,4 @@ Optional fields:
 
 Then show the user the script as a numbered list of scenes with their keys, plus the estimated length, and ask for approval or changes. Iterate until they approve.
 
-Next step: `/reelkit:video-voice`. The user can also start `/reelkit:video-scenes` right away on draft timing.
+Next step: the **video-voice** skill. The user can also start the **video-scenes** skill right away on draft timing.

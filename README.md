@@ -94,6 +94,16 @@ Then, inside Claude Code:
 
 Setup downloads about 1 GB once: npm packages plus the voice models (Kokoro ~330 MB, Whisper ~480 MB).
 
+### Other AI tools (Codex, Cursor, Copilot, Gemini CLI, …)
+
+The skills are plain markdown plus Python/Node scripts, so any coding agent that can run shell commands can use them.
+
+1. Open the repo in your tool. [`AGENTS.md`](AGENTS.md) is read automatically by most agents. It maps each step to its `skills/<step>/SKILL.md` and lists the rules.
+2. Ask in plain words, for example "set up reelkit" or "make a 60-second Reel about database caching". The agent reads the matching `SKILL.md` and runs its scripts.
+3. If your tool supports Agent Skills folders (`SKILL.md` + `scripts/`), point it at `skills/`, or copy or symlink the folders into the location your tool expects. Symlinks are not committed, because they break on Windows checkouts.
+
+Without any AI at all, the scripts work by hand. Each one has `--help`, and the order is setup → `new_project.py` → `voice.py` → `scaffold.py` / `dev.py` → `render.py`.
+
 ## Styles
 
 Scenes only use semantic colours (`C.text`, `C.accent`, `C.surface`, …) and the shared components, so one set of scenes works in every style.
