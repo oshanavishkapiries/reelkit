@@ -7,192 +7,169 @@
 ╚═╝  ╚═╝╚══════╝╚══════╝╚══════╝╚═╝  ╚═╝╚═╝   ╚═╝
 ```
 
-<p align="center"><b>Script in. Vertical explainer video out.</b><br>
-AI voice-over &middot; word-level timing &middot; Remotion motion graphics &middot; rendered on free Google Colab</p>
+<p align="center"><b>Idea in. Explainer video out.</b><br>
+A Claude Code plugin: AI voice-over &middot; word-level timing &middot; Remotion motion graphics &middot; everything runs on your machine</p>
 
 <p align="center">
-<img alt="format" src="https://img.shields.io/badge/format-9%3A16%20%C2%B7%201080%C3%971920%20%C2%B7%2030fps-111?style=flat-square">
+<img alt="formats" src="https://img.shields.io/badge/formats-9%3A16%20%C2%B7%2016%3A9%20%C2%B7%204%3A5%20%C2%B7%201%3A1-111?style=flat-square">
 <img alt="remotion" src="https://img.shields.io/badge/Remotion-4.0.250-fa0913?style=flat-square">
-<img alt="tts" src="https://img.shields.io/badge/TTS-Kokoro-333?style=flat-square">
-<img alt="whisper" src="https://img.shields.io/badge/timing-faster--whisper-333?style=flat-square">
-<img alt="runs on" src="https://img.shields.io/badge/runs%20on-Google%20Colab-f9ab00?style=flat-square">
+<img alt="tts" src="https://img.shields.io/badge/TTS-Kokoro%20(local)-333?style=flat-square">
+<img alt="whisper" src="https://img.shields.io/badge/timing-faster--whisper%20(local)-333?style=flat-square">
+<img alt="runs on" src="https://img.shields.io/badge/runs%20on-your%20machine-2563eb?style=flat-square">
 </p>
 
 ---
 
 ## What is this?
 
-**reelkit** is a small, scriptable pipeline that turns a written script into a finished short-form video (TikTok, Instagram Reels, YouTube Shorts, LinkedIn) of up to 3 minutes. You write the script and the scenes. The toolkit does the rest:
+reelkit is a set of **Claude Code skills** that make short explainer videos with you, step by step. You describe the video. Claude:
 
-1. **Voice-over**: Kokoro text-to-speech reads each scene.
-2. **Word timings**: faster-whisper timestamps every spoken word, so animations and key phrases land exactly when the words are said.
-3. **Motion graphics**: a [Remotion](https://www.remotion.dev) (React) engine draws the scenes on a matte-black, minimal canvas. It ships with a component library of database cylinders, flow lines, phone mock-ups, chips and cards.
-4. **Review stills**: render a handful of frames in about a minute and inspect them before committing to a long render.
-5. **Final render**: a single `rk render` produces the MP4.
+- interviews you about it
+- writes the script
+- records an AI voice-over
+- builds animated scenes in [Remotion](https://remotion.dev) while you watch them live
+- renders the final MP4 into the folder you choose
 
-All the heavy work (TTS, Whisper, `npm install`, Chrome and Remotion rendering) runs on **Google Colab**, driven from your terminal by the official `colab` CLI. Your own machine only edits files and runs the `rk` command, so a small VPS or a laptop is enough. No GPU is required.
+Everything runs locally:
+- the voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), via kokoro-onnx on CPU
+- word timings come from [faster-whisper](https://github.com/SYSTRAN/faster-whisper) on CPU
+- rendering uses your existing Chrome, or Remotion's own headless Chrome
 
-It was built to produce BeetleCode's knowledge-sharing reels. The first video, [`projects/primary-replica`](projects/primary-replica), explains the primary&ndash;replica database pattern in 3:00.
+No cloud GPU and no API keys.
 
-## Why you might want it
+## The skill workflow
 
-- **Reproducible.** The script, scenes, brand and voice take are all text files in git. The video can be rebuilt on any machine.
-- **Synced to the voice.** Scenes use `cue('spoken words')` instead of hard-coded seconds, so re-recording the voice-over keeps everything in step.
-- **Phone-first design.** A 9:16 frame with a built-in platform safe area, large type and a minimal style: no subtitles, only handwritten key phrases.
-- **Cheap.** Free Colab is enough. A 3-minute video takes about 2 hours of unattended rendering.
-- **Agent-friendly.** Every step is a CLI command with detached, resumable jobs. A `make-reel` skill is included for Claude Code.
-
-## How it works
-
-```text
-  script.json ──► rk voice ──► vo.wav + scene timing ──► rk words ──► word timestamps
-                                                                         │
-  scenes/S1..Sn.tsx  (React, timed with cue("spoken words")) ◄───────────┘
-        │
-        ▼
-   rk sync ─► assembled Remotion project ─► rk stills ─► contact sheets (review)
-                                          └► rk render ─► build/out/<slug>.mp4
+```
+ ┌──────────────────┐   ┌────────────────────────┐   ┌──────────────────────┐   ┌────────────────────────┐   ┌──────────────────────┐
+ │ /reelkit:setup   │──►│ /reelkit:video-script  │──►│ /reelkit:video-voice │──►│ /reelkit:video-scenes  │──►│ /reelkit:video-render│
+ │                  │   │                        │   │                      │   │                        │   │                      │
+ │ Node, Remotion,  │   │ interview: goal,       │   │ Kokoro TTS  → vo.wav │   │ pick a style           │   │ ask: output folder,  │
+ │ Chrome, Kokoro,  │   │ platform, aspect,      │   │ Whisper → word       │   │ write scenes (React)   │   │ name, quality, codec │
+ │ Whisper, models  │   │ duration, audience,    │   │ timings              │   │ live in Remotion Studio│   │ render → MP4         │
+ │ (once per        │   │ tone, voice            │   │                      │   │ (dev mode, no render)  │   │                      │
+ │  machine)        │   │ → brief.json           │   │ ~30-60 s per minute  │   │      ▲         │       │   │ the only step that   │
+ │                  │   │ → script.json          │   │ of speech            │   │      └─ iterate┘       │   │ renders video        │
+ └──────────────────┘   └────────────────────────┘   └──────────────────────┘   └────────────────────────┘   └──────────────────────┘
+                                   ▲                            │                            │
+                                   └────── script changes ──────┴──── re-record voice ◄──────┘
 ```
 
-```text
- Your machine                                Google Colab VM (temporary)
- ────────────                                ───────────────────────────
- ./rk  ── colab CLI (your Google login) ──►  Kokoro TTS · faster-whisper
- projects/<slug>/…                           Node · Chrome · Remotion
-        ◄── downloads (voice, stills, MP4) ─  logs & node_modules cache
-```
+| Skill | What it does | You get asked |
+|---|---|---|
+| `/reelkit:setup` | Checks and installs every dependency. Safe to re-run. `--check` only reports. | nothing |
+| `/reelkit:video-script` | Interviews you, creates `projects/<slug>/`, writes and checks the script. | platform, duration, aspect, goal, audience, tone, points, voice |
+| `/reelkit:video-voice` | Local TTS voice-over and word-level timings. | (voice, if you want to change it) |
+| `/reelkit:video-scenes` | Picks a style, writes `scenes/S<n>.tsx`, runs Remotion Studio with live reload, checks snapshots. | style (if not chosen), then your feedback |
+| `/reelkit:video-render` | Renders the final video and verifies its duration. | output folder, file name, quality, codec |
 
-## Quick start
+You can start `/reelkit:video-scenes` before recording the voice. Until a voice-over exists, the video runs on **draft timing**: estimated from the script text, and silent.
+
+## Install
+
+Requirements:
+- [Claude Code](https://claude.com/claude-code)
+- Node.js ≥ 18
+- Python ≥ 3.9
+- Google Chrome (optional; if it's missing, Remotion downloads its own)
 
 ```bash
-# 0. one-time: install the Colab CLI and sign in (see USER_GUIDE.md)
-uv tool install google-colab-cli
-colab sessions                            # first run opens the Google sign-in
-
-# 1. get the repo
-git clone https://github.com/oshanavishkapiries/reelkit.git && cd reelkit
-
-# 2. create a video
-./rk new my-topic --title "My topic"      # scaffold from the template
-$EDITOR projects/my-topic/script.json     # write scenes + key phrases
-./rk voice my-topic                       # Kokoro voice-over   (Colab)
-./rk words my-topic                       # word timestamps     (Colab)
-# write projects/my-topic/scenes/S1.tsx … Sn.tsx, timed with cue("…")
-./rk stills my-topic 2 9 20 35 --safe     # preview frames, safe area outlined
-./rk render my-topic                      # final MP4, ~1.2 s per frame
-./rk down                                 # delete the Colab VM
+git clone <this repo> reelkit
+cd reelkit
+claude --plugin-dir .          # load the skills for this session
 ```
 
-The finished video is written to `projects/my-topic/build/out/my-topic.mp4`.
+or install it as a plugin from the local marketplace:
 
-## The `rk` command
-
-| Command | What it does |
-|---|---|
-| `rk new <slug> [--brand B] [--title T]` | Scaffold `projects/<slug>` with a starter script and two example scenes |
-| `rk voice <slug> [--voice V]` | Kokoro TTS: one chunk per scene, written to `voice/vo.wav` and `voice/voice_timing.json` |
-| `rk words <slug>` | faster-whisper word timestamps: `voice/words.json` and a readable `voice/word_timings.txt` |
-| `rk sync <slug>` | Local. Resolves key phrases and the outro to times, checks scene counts, and assembles `build/remotion/` |
-| `rk stills <slug> <sec>... [--safe] [--pngs]` | Render review frames on Colab and download contact sheets |
-| `rk render <slug> [--detach \| --download-only]` | Full render on Colab, then download and verify the MP4 |
-| `rk status`, `rk jobs [--kill]`, `rk log <job>` | See sessions and jobs, stop jobs, read job logs |
-| `rk down [--all]` | Stop the Colab session(s). The VM and its files are deleted |
-
-Long commands run **detached** on Colab and are safe to re-run: if a job is already running, `rk` re-attaches to it instead of starting a duplicate.
-
-## Anatomy of a project
-
-```text
-projects/<slug>/
-├── script.json      voice settings, scene texts, key phrases, outro        (you write)
-├── scenes/S1.tsx …  one React component per script scene                   (you write)
-├── assets/          extra images or files, served from public/             (optional)
-├── voice/           vo.wav, voice_timing.json, words.json, word_timings.txt (generated, committed)
-└── build/           assembled Remotion project, review sheets, final MP4   (generated, git-ignored)
+```
+/plugin marketplace add ./
+/plugin install reelkit@reelkit
 ```
 
-A trimmed `script.json`:
+Then, inside Claude Code:
 
-```jsonc
-{
- "title": "Primary–Replica databases",
- "brand": "beetlecode",
- "voice": {"name": "af_heart", "speed": 1.0, "gap": 0.6, "tail_pad": 1.5},
- "max_seconds": 180,
- "outro": {"at": {"say": "At Beatle Code", "offset": -0.18}},
- "scenes": [
-  {"text": "Imagine your app goes viral overnight. Thousands of users, every second.",
-   "keys": ["thousands of users"]}
- ]
-}
+```
+/reelkit:setup
+/reelkit:video-script how database caching works
 ```
 
-A scene follows the voice instead of fixed seconds:
+Setup downloads about 1 GB once: npm packages plus the voice models (Kokoro ~330 MB, Whisper ~480 MB).
 
-```tsx
-export const S1: React.FC = () => {
-  const t = useT();
-  const a = cue('thousands of users');           // when those words are spoken
-  return (
-    <>
-      <At x={CX} y={520}><Title t={t} a={0.1} text="Your app goes viral" accent={['viral']} /></At>
-      <At x={CX} y={900} s={pop(t, a)}><IconBadge icon={Smartphone} size={150} /></At>
-    </>
-  );
-};
-```
+## Styles
 
-## Look and feel
+Scenes only use semantic colours (`C.text`, `C.accent`, `C.surface`, …) and the shared components, so one set of scenes works in every style.
 
-- **Format:** 1080&times;1920 at 30 fps. The safe area keeps content clear of each platform's own buttons and captions.
-- **Style:** matte black with fine grain, white and grey content, one brand accent colour used sparingly.
-- **Type:** a handwritten font (Caveat) for titles, key phrases and explanations. A clean sans (Roboto) for technical and UI elements such as labels, chips, queries and phone screens.
-- **No subtitles.** Only short handwritten key phrases appear, with a hand-drawn underline, when the important words are spoken.
-- **Ending:** the video finishes on the centred brand logo only.
+| Style | Look | Best for |
+|---|---|---|
+| `noir-chalk` (default) | matte black + grain, handwritten Caveat, red accent | tech explainers, concepts |
+| `clean-light` | warm paper + dot grid, Poppins/Inter, white cards, blue accent | product, business, LinkedIn |
+| `neon-pop` | violet gradient + grid, uppercase Space Grotesk, glowing cyan, faster motion | hype, AI/dev news, TikTok |
 
-Colours, fonts, logo and key-phrase placement all live in [`brands/<name>/brand.json`](brands/beetlecode/brand.json). Copy the folder to create a new brand.
+**Add a style.** Copy a folder in `styles/`, then edit:
+- `theme.json`: colours, Google Fonts, background kind (`grain`, `paper`, `gradient`), key-phrase look (`underline`, `highlight`, `glow`), motion speed
+- `guidelines.md`: the design rules Claude follows when writing scenes
 
-## Documentation
+Then register it in `styles/index.json`.
 
-| Document | Read it for |
-|---|---|
-| **[USER_GUIDE.md](USER_GUIDE.md)** | Installing the Colab CLI, **Google authentication**, every configuration field, running the pipeline, troubleshooting |
-| **[PLAYBOOK.md](PLAYBOOK.md)** | The complete workflow, scene-writing rules, review and approval loop, and Colab gotchas. Written so a person or an AI agent can pick the work up cold. |
-| [`skill/SKILL.md`](skill/SKILL.md) | The `make-reel` skill for Claude Code |
+## Platforms
+
+Set during the script interview. Defined in `engine/platforms.json`.
+
+| Platform | Size | Safe area kept clear of | Cap |
+|---|---|---|---|
+| Instagram Reels | 1080×1920 | top bar, captions, right action rail | 180 s |
+| TikTok | 1080×1920 | same, larger bottom | 600 s |
+| YouTube Shorts | 1080×1920 | same as Reels | 180 s |
+| YouTube | 1920×1080 | small margin | 3600 s |
+| LinkedIn | 1080×1350 (4:5) | small margin | 600 s |
+| Square | 1080×1080 | small margin | 600 s |
 
 ## Repository layout
 
-```text
+```
 reelkit/
-├── rk                     CLI entry point
-├── tools/
-│   ├── reelkit.py         orchestrator (Colab sessions, jobs, code generation)
-│   └── remote/            scripts that run on Colab: job runner, TTS, Whisper, contact sheets
-├── template/              the Remotion engine shared by every project
-│   ├── src/lib.tsx        components and timing helpers
-│   └── example-scenes/    starter scenes copied by `rk new`
-├── brands/<name>/         brand.json, logo and reference material
-├── projects/<slug>/       one folder per video
-└── skill/                 Claude Code skill
+  .claude-plugin/          plugin.json + marketplace.json (makes this repo a Claude Code plugin)
+  skills/
+    setup/                 SKILL.md + scripts/setup.py
+    video-script/          SKILL.md + scripts/new_project.py, check_script.py
+    video-voice/           SKILL.md + scripts/voice.py (+ tts.py, words.py run in the venv)
+    video-scenes/          SKILL.md + scripts/scaffold.py, dev.py (Studio), snapshot.py (frames)
+    video-render/          SKILL.md + scripts/render.py
+  core/rk.py               shared: paths, config, project loading, `sync` code generation
+  engine/                  the Remotion project shared by every video
+    src/lib.tsx            components: Title, Text, Chip, Card, IconBadge, DB, Flow, Mover, Meter, Ring, Phone
+                           + timing helpers: cue('spoken words'), ease, pop, win
+    src/theme.ts           colours, fonts, size, safe area (from the style, platform and voice)
+    src/Main.tsx           background, voice-over, scene windows, key phrases, logo outro
+    platforms.json         platform sizes, safe areas, length caps
+  styles/                  index.json + one folder per style (theme.json, guidelines.md)
+  brands/<name>/           optional outro logo (brand.json, logo.svg)
+
+  projects/<slug>/         ── gitignored: everything a video produces ──
+    brief.json             interview answers
+    script.json            scenes, key phrases, format, style, voice
+    scenes/S1.tsx …        one React component per script scene
+    voice/                 vo.wav, voice_timing.json, words.json, word_timings.txt
+    assets/                images etc. (served to scenes via staticFile)
+    build/                 gen/ (generated TS), public/, snapshots/, out/
+  .reelkit/                ── gitignored: venv, voice models, config.json ──
 ```
 
-## Requirements
+### How a video is assembled
 
-- Linux or macOS (the Colab CLI does not support Windows; use WSL)
-- Python 3.10+ and git
-- [`google-colab-cli`](https://pypi.org/project/google-colab-cli/) and a Google account (free Colab works)
+```
+ script.json ──┐
+ styles/<id> ──┤    core/rk.py sync     ┌── build/gen/*.ts ──┐
+ voice/*.json ─┼──────────────────────► │   build/public/    ├──► engine (RK_PROJECT=projects/<slug>)
+ brands/<b> ───┘  key phrases → times,  └────────────────────┘      ├─ Studio  (dev, live reload)
+                  scene starts, format                              ├─ snapshot.mjs (PNG frames)
+ scenes/S*.tsx ─────────── imported directly as @project/scenes ────┘─ render  (final video)
+```
 
-Node.js, Remotion, Kokoro and faster-whisper are installed on the Colab VM automatically. Nothing else is needed locally.
+There is one Remotion project, `engine/`, for every video. `RK_PROJECT` points it at a project folder, and webpack aliases (`@rk`, `@gen`, `@project`) wire the project's scenes and generated files in. Studio therefore hot-reloads the files you edit, with no copy step.
 
 ## Good to know
 
-- A 3:00 render at 30 fps (5,400 frames) takes about **1 h 50 min** on the free 2-CPU Colab VM. A T4 GPU did not make it faster in testing, because Chrome frame capture and encoding are CPU-bound. Preview with `rk stills` first.
-- Colab VMs are temporary. `rk` downloads everything you need into the repo, and `rk down` deletes the VM.
-- Your Colab login token (`~/.config/colab-cli/token.json`) is a secret. It is never stored in this repo.
-- Whisper spells some names its own way. The first example hears "BeetleCode" as "Beatle Code". Check `voice/word_timings.txt` when matching key phrases.
-
-## Credits
-
-Built with [Remotion](https://www.remotion.dev), [Kokoro](https://github.com/hexgrad/kokoro) text-to-speech, [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Lucide](https://lucide.dev) icons, Google Fonts (Caveat, Roboto) and the [Colab CLI](https://pypi.org/project/google-colab-cli/).
-
-Made at [BeetleCode](https://beetlecode.com). The BeetleCode name and logo in `brands/beetlecode/` belong to BeetleCode (PVT) LTD.
+- **Rendering speed:** about 1–1.5 s per frame on a laptop CPU, so a 60 s video takes about 25–40 min. Heavy blur, drop-shadows and grain are the costliest effects.
+- **TTS takes:** TTS is not perfectly repeatable, so timing belongs to a take. Scenes that use `cue('phrase')` stay in sync when you re-record; hard-coded seconds don't.
+- **Whisper spellings:** Whisper sometimes spells words differently, for example "BeetleCode" as "Beatle Code". Key phrases must match what it heard (`voice/word_timings.txt`). Sync tells you which ones don't.
+- **Linux:** setup installs Chrome's missing system libraries through apt when it can, and otherwise prints the command.

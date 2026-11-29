@@ -1,0 +1,73 @@
+---
+name: video-script
+description: Plan and write the voice-over script for a new reelkit video by interviewing the user (goal, target platform, aspect ratio, duration, audience, tone, key points). Use when the user runs /reelkit:video-script, wants to start a new video or reel, or wants to rewrite an existing video's script.
+argument-hint: "[topic]"
+---
+
+# reelkit: video-script
+
+Turns an idea into `projects/<slug>/brief.json` (the answers) and `script.json` (what gets spoken).
+The reelkit root is two folders up from this skill's directory. Run scripts from there.
+
+## 1. Interview the user
+
+Use the AskUserQuestion tool. Ask in two or three rounds, not one long form. Skip anything the user already said.
+
+**Round 1: format**
+- **Target platform:** Instagram Reels, TikTok, YouTube Shorts, YouTube (landscape), LinkedIn, or square feed. The ids are in `engine/platforms.json`.
+- **Duration:** offer 30 s, 60 s, 90 s or custom. Keep it within the platform cap (Reels and Shorts 180 s).
+- **Aspect ratio:** only ask if they want something other than the platform default (9:16 for short-form, 16:9 YouTube, 4:5 LinkedIn).
+
+**Round 2: content**
+- **Topic,** and what the viewer should understand or do afterwards (the expectation or goal).
+- **Audience:** beginners, practitioners or executives. This sets the jargon level.
+- **Tone:** calm explainer, energetic, or story-driven.
+- **Must-say points,** facts or examples. Also ask for a call to action (follow, link, product), if any.
+
+**Round 3: voice** (offer defaults)
+- **Voice:** `af_heart` (US female, default), `am_michael` (US male), `bf_emma` (UK female) or `bm_george` (UK male). Run `python3 skills/video-voice/scripts/voice.py --list-voices` for all of them.
+- **Speed:** 1.0 by default. 1.1 suits energetic, 0.95 calm.
+
+The visual style is chosen later in `/reelkit:video-scenes`. If the user already names one, pass `--style`.
+
+## 2. Create the project
+
+```
+python3 skills/video-script/scripts/new_project.py "<title>" --platform <id> --duration <sec> \
+  [--aspect 9:16] [--voice af_heart] [--speed 1.0] [--style <id>] [--brand <name>] \
+  --brief-json '{"goal": "...", "audience": "...", "tone": "...", "points": ["..."], "cta": "..."}'
+```
+
+It prints the slug and the word budget: about 2.6 spoken words per second at speed 1.0.
+
+## 3. Write the script
+
+Replace the placeholder `scenes` in `projects/<slug>/script.json`. One scene is one beat of the video. Each scene becomes one TTS chunk and one `scenes/S<n>.tsx` file.
+
+```jsonc
+"scenes": [
+  {"text": "Your app is slow because every request hits the database.",
+   "keys": ["hits the database",                          // shown when exactly these words are spoken
+            {"show": "1 ms", "say": "in a millisecond"},  // different on-screen text
+            {"show": "promoted", "at": 12.4}]}            // fixed time in seconds
+]
+```
+
+Writing rules:
+- **Hook first.** Scene 1 is one or two short sentences under about 5 s that state the pain or the surprise.
+- **Scene sizes.** 4–10 scenes. Each is 1–3 sentences and 8–40 words about one idea.
+- **Write for the ear.** Short sentences, no lists or symbols, spell out numbers the way they are said ("a thousand", not "1,000"). Avoid abbreviations that TTS mispronounces.
+- **Keys.** 1–2 per scene, 1–4 words each, the phrases that should pop on screen. There are no subtitles, only keys. `show` or `say` must be words that are actually spoken in that scene.
+- **Ending.** End with the takeaway, then the call to action if there is one.
+
+Optional fields:
+- `"brand": "<name>"` plus `"outro": {"seconds": 3}` ends the video on `brands/<name>/logo.svg`. Use `"outro": {"at": {"say": "phrase"}}` to start the logo on a spoken phrase.
+- `projects/<slug>/assets/logo.svg` also works as the logo.
+
+## 4. Check and approve
+
+`python3 skills/video-script/scripts/check_script.py <slug>` reports words and seconds per scene, the estimated total against the target and the platform cap, and broken keys. Fix every `FIX:` line.
+
+Then show the user the script as a numbered list of scenes with their keys, plus the estimated length, and ask for approval or changes. Iterate until they approve.
+
+Next step: `/reelkit:video-voice`. The user can also start `/reelkit:video-scenes` right away on draft timing.

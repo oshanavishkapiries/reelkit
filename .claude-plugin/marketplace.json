@@ -1,0 +1,11 @@
+{
+  "name": "reelkit",
+  "owner": {"name": "reelkit"},
+  "plugins": [
+    {
+      "name": "reelkit",
+      "source": "./",
+      "description": "Make explainer videos locally with Claude: script, voice, Remotion scenes, render."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+ "_doc": "Target platforms. script.json \"format\" = {\"platform\": <id>} and optionally \"aspect\" to override the size. safe = px kept clear of platform UI (top bar, captions, buttons, action rail). max_seconds = platform length cap; the video is cut there.",
+ "platforms": {
+  "reels":    {"name": "Instagram Reels", "aspect": "9:16", "fps": 30, "max_seconds": 180, "safe": {"top": 250, "bottom": 420, "left": 64, "right": 140}},
+  "tiktok":   {"name": "TikTok",          "aspect": "9:16", "fps": 30, "max_seconds": 600, "safe": {"top": 200, "bottom": 480, "left": 64, "right": 160}},
+  "shorts":   {"name": "YouTube Shorts",  "aspect": "9:16", "fps": 30, "max_seconds": 180, "safe": {"top": 250, "bottom": 420, "left": 64, "right": 140}},
+  "youtube":  {"name": "YouTube (landscape)", "aspect": "16:9", "fps": 30, "max_seconds": 3600, "safe": {"top": 64, "bottom": 96, "left": 96, "right": 96}},
+  "linkedin": {"name": "LinkedIn feed",   "aspect": "4:5", "fps": 30, "max_seconds": 600, "safe": {"top": 80, "bottom": 120, "left": 64, "right": 64}},
+  "square":   {"name": "Square feed post", "aspect": "1:1", "fps": 30, "max_seconds": 600, "safe": {"top": 64, "bottom": 96, "left": 64, "right": 64}}
+ },
+ "aspects": {
+  "9:16": [1080, 1920],
+  "16:9": [1920, 1080],
+  "4:5":  [1080, 1350],
+  "1:1":  [1080, 1080]
+ }
+}

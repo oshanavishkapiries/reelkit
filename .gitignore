@@ -1,6 +1,13 @@
-# generated / downloaded; rebuild with rk voice|words|sync|stills|render
-projects/*/build/
-.rk-cache/
+# Everything a video produces stays local: projects (scripts, voice, scenes, builds, renders)
+# and the local toolchain (venv, models, config). Only the toolkit itself is versioned.
+projects/
+.reelkit/
+*.mp4
+*.mov
+*.webm
+
+# dependencies / caches
 node_modules/
 __pycache__/
-*.mp4
+*.pyc
+.DS_Store

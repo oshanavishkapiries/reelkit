@@ -1,0 +1,15 @@
+{
+ "_doc": "Style registry read by /reelkit:video-scenes. Add a style: create styles/<id>/theme.json + guidelines.md, then add an entry here.",
+ "default": "noir-chalk",
+ "styles": [
+  {"id": "noir-chalk", "name": "Noir Chalk", "path": "noir-chalk",
+   "summary": "Matte black with film grain, handwritten explanations, one red accent. Calm, teacher-at-a-chalkboard feel.",
+   "best_for": ["tech explainers", "concepts", "storytelling"]},
+  {"id": "clean-light", "name": "Clean Light", "path": "clean-light",
+   "summary": "Warm white paper, bold geometric sans, flat cards with soft shadows, blue accent. Friendly and corporate-safe.",
+   "best_for": ["product walkthroughs", "business", "tutorials", "LinkedIn"]},
+  {"id": "neon-pop", "name": "Neon Pop", "path": "neon-pop",
+   "summary": "Deep violet gradient with a thin grid, uppercase grotesk, glowing cyan accent, snappy motion.",
+   "best_for": ["hype", "gaming", "AI/dev news", "TikTok"]}
+ ]
+}
