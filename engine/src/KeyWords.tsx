@@ -1,11 +1,11 @@
 import React from 'react';
 import {C, CX, DISPLAY, HAS_LOGO, HS, LOGO_AT, SA, STYLE} from './theme';
-import {At, ease, pop, useT} from './lib';
+import {At, ScribbleUnderline, ease, pop, useT} from './lib';
 import {KEYS} from '@gen/keys';
 
 // No subtitles: only key phrases, shown when they are spoken.
 // Times come from script.json "keys", matched to the word timings by sync.py.
-// The look comes from the style: theme.json "keywords": {"kind": "underline" | "highlight" | "glow"}.
+// The look comes from the style: theme.json "keywords": {"kind": "scribble" | "underline" | "highlight" | "glow"}.
 export const KeyWords: React.FC = () => {
   const t = useT();
   if (HAS_LOGO && t >= LOGO_AT) return null;
@@ -27,6 +27,16 @@ export const KeyWords: React.FC = () => {
       <div style={{position: 'relative', font, color: C.text, padding: '4px 22px'}}>
         <div style={{position: 'absolute', inset: 0, background: C.accent, opacity: 0.28, borderRadius: 10, transformOrigin: 'left', transform: `scaleX(${draw})`}} />
         <span style={{position: 'relative'}}>{text}</span>
+      </div>
+    );
+  } else if (k.kind === 'scribble') {
+    // roughjs scribble underline (Excalidraw look), drawn on as the phrase is spoken
+    body = (
+      <div style={{position: 'relative', font, color: C.text}}>
+        {text}
+        <div style={{position: 'absolute', left: 0, right: 0, bottom: -26, display: 'flex', justifyContent: 'center'}}>
+          <ScribbleUnderline w={Math.max(120, Math.min(text.length * k.size * 0.5, 900))} p={draw} color={C.accent} />
+        </div>
       </div>
     );
   } else if (k.kind === 'glow') {

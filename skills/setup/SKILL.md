@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Install and check everything reelkit needs to make videos locally (Node, Remotion, a Chrome browser, Kokoro TTS, Whisper). Use when the user asks for the reelkit setup step (/reelkit:setup in Claude Code), sets reelkit up on a new machine, or when another reelkit skill reports missing dependencies.
+description: Install and check everything reelkit needs to make videos locally (Node, Remotion, the hand-drawn shapes library and the tech-logo icon pack, a Chrome browser, Kokoro TTS, Whisper). Use when the user asks for the reelkit setup step (/reelkit:setup in Claude Code), sets reelkit up on a new machine, or when another reelkit skill reports missing dependencies.
 argument-hint: "[--check]"
 ---
 
@@ -17,7 +17,7 @@ Run scripts from there.
    `python3 skills/setup/scripts/setup.py --check`
 2. If anything is `[MISS]`, run the full install (safe to re-run; it skips what is already there):
    `python3 skills/setup/scripts/setup.py`
-   It takes a few minutes the first time: npm install (~180 packages), Python packages, and about 800 MB of voice models. Run it as a background process if your agent supports that, and report progress.
+   It takes a few minutes the first time: npm install (~190 packages, including the icon pack), Python packages, and about 800 MB of voice models. Run it as a background process if your agent supports that, and report progress.
 3. Show the user the final summary.
 
 ## What it installs
@@ -26,6 +26,8 @@ Run scripts from there.
 |---|---|---|
 | Node.js ≥ 18, npm | system | Not installed by the script. If missing, tell the user to install the LTS from nodejs.org. |
 | Remotion 4 + React | `engine/node_modules` | `npm install` |
+| roughjs (hand-drawn shapes) | `engine/node_modules` | same `npm install` |
+| Icon pack: Simple Icons | `engine/node_modules/simple-icons` | same `npm install`. 3000+ tech brand logos (CC0), used by `<TechIcon>`. Offline, no API. Search it with `skills/video-scenes/scripts/icons.py`. |
 | Browser | system Chrome, else Remotion's Chrome Headless Shell | Uses an existing Google Chrome or Chromium first. `--chrome <path>` forces one. |
 | Chrome system libraries (Linux) | apt | Checked with `ldd`. Installs via apt when it can, otherwise prints the command. |
 | Kokoro TTS (kokoro-onnx), faster-whisper | `.reelkit/venv` | Uses `uv` if present. Works on Pythons without ensurepip. |
@@ -44,6 +46,7 @@ Settings go to `.reelkit/config.json`. The whole `.reelkit/` folder is local and
 - **Node missing or too old:** the user installs Node.js LTS, then re-run.
 - **apt needs a password:** give the user the printed `sudo apt-get install ...` line and ask them to run it in their terminal (in Claude Code: type it with the `!` prefix).
 - **pip or venv failure on Debian/Ubuntu:** `sudo apt install python3-venv`, or install `uv`, then re-run.
+- **The icon pack is `[MISS]`:** the `npm install` in `engine/` did not finish. Re-run setup (an older install that lacks the pack gets it added automatically).
 - **A model download fails:** re-run. Partial downloads resume from scratch, and finished files are kept.
 
 Next step: the **video-script** skill.

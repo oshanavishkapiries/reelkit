@@ -72,6 +72,12 @@ def require_engine():
         die("engine dependencies are missing. Run the setup skill (skills/setup) first (python3 skills/setup/scripts/setup.py).")
 
 
+def icon_catalog():
+    """The installed Simple Icons catalogue (tech brand logos, CC0), or None before setup has run."""
+    f = ENGINE / "node_modules" / "simple-icons" / "data" / "simple-icons.json"
+    return read_json(f) if f.exists() else None
+
+
 def remotion(args, project_dir, **kw):
     """Run the Remotion CLI from the engine for one project."""
     require_engine()

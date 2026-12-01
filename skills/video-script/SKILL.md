@@ -58,6 +58,7 @@ Writing rules:
 - **Scene sizes.** 4–10 scenes. Each is 1–3 sentences and 8–40 words about one idea.
 - **Write for the ear.** Short sentences, no lists or symbols, spell out numbers the way they are said ("a thousand", not "1,000"). Avoid abbreviations that TTS mispronounces.
 - **Keys.** 1–2 per scene, 1–4 words each, the phrases that should pop on screen. There are no subtitles, only keys. `show` or `say` must be words that are actually spoken in that scene.
+- **Technologies.** When the video names tools or products (Redis, Docker, React, …), say each one by its common name. The video-scenes skill shows their logos automatically from the local icon pack (`python3 skills/video-scenes/scripts/icons.py <name>` tells you whether one exists).
 - **Ending.** End with the takeaway, then the call to action if there is one.
 
 Optional fields:

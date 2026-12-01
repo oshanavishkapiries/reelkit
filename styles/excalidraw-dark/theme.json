@@ -1,0 +1,20 @@
+{
+ "id": "excalidraw-dark",
+ "colors": {
+  "bg": "#121212", "text": "#e9ecef", "sub": "#adb5bd", "muted": "#868e96", "dim": "#495057",
+  "accent": "#ff8787", "onAccent": "#121212", "surface": "rgba(18,18,18,0.88)", "line": "#ced4da"
+ },
+ "fonts": {
+  "display": {"family": "Kalam", "weights": ["400", "700"], "scale": 1.0},
+  "ui": {"family": "Patrick Hand", "weights": ["400"], "scale": 1.1}
+ },
+ "bg": {"kind": "plain"},
+ "rough": {"roughness": 1.6, "bowing": 1, "strokeWidth": 4, "fillStyle": "hachure", "hachureGap": 14, "fillWeight": 3, "hachureAngle": -41,
+           "accentHatch": "#5c1f1f", "neutralHatch": "#1c3a5e"},
+ "title": {"uppercase": false, "glow": false, "weight": 700},
+ "keywords": {"kind": "scribble", "y": 0.92, "size": 72, "hold": 2.6},
+ "card": {"shadow": "none"},
+ "db": {"edge": "#1e1e1e", "mid": "#1e1e1e", "top": "#5c4a14", "stroke": "#e9ecef"},
+ "motion": {"speed": 1.0},
+ "logo_width": 600
+}

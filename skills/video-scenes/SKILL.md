@@ -44,12 +44,13 @@ Context to read first:
 - `projects/<slug>/brief.json`
 - the style guidelines
 - `engine/src/lib.tsx` (the component library)
+- the technologies the script mentions: look each one up with `icons.py` (see Icons)
 
 ```tsx
 import React from 'react';
 import {Database} from 'lucide-react';
 import {C, CX, CY, SA, W, H} from '@rk/theme';
-import {At, Title, Text, Chip, Card, IconBadge, DB, Flow, Mover, Meter, Ring, Phone, cue, ease, pop, win, useT} from '@rk/lib';
+import {At, Title, Text, Chip, Card, IconBadge, DB, Flow, Mover, Meter, Ring, Phone, Arrow, Circled, Underline, TechIcon, cue, ease, pop, win, useT} from '@rk/lib';
 
 export const S2: React.FC = () => {
   const t = useT();                 // absolute time in seconds
@@ -79,11 +80,22 @@ export const S2: React.FC = () => {
 - Use only `C.text`, `C.sub`, `C.muted`, `C.dim`, `C.accent`, `C.onAccent`, `C.surface`, `C.line` and `C.bg`. Never raw hex, so that styles keep working.
 - `Title` and `<Text display>` use the display font (explanations). `Chip` and plain `<Text>` use the UI font (technical).
 
+**Hand-drawn annotations** (`Arrow`, `Circled`, `Underline`): they draw themselves in from time `a`.
+- `<Arrow t={t} a={a} x1 y1 x2 y2 />`, `<Circled t={t} a={a}>…number…</Circled>`, `<Underline t={t} a={a} w={300} />`.
+- In the default style `Card`, `Chip`, `IconBadge`, `DB`, `Flow`, `Meter` and `Ring` are sketched by roughjs automatically. Never draw plain CSS borders or `border-radius` boxes yourself.
+
 **Sizes**
 - Phones are small. Nothing under 30 px.
 
 **Icons**
-- Lucide icons come from `lucide-react` (0.400). Don't use emoji or ✓-style Unicode symbols; use icons.
+- **Technologies and brands (React, Redis, Docker, PostgreSQL, …): use `<TechIcon>`**, never a text chip or a hand-made shape. It draws the real logo from the local Simple Icons pack (3000+ logos, installed by setup, works offline, no API).
+  1. Find the exact name first: `python3 skills/video-scenes/scripts/icons.py redis postgres "node.js"`. It prints the slug (`nodedotjs`), the title and the brand colour. `--exact` exits with 1 if a name has no icon.
+  2. Use it: `<TechIcon name="redis" label="Redis" size={170} />`. `name` is the slug or the title.
+  3. **Logos keep their real shape and brand colour in every style. Never restyle, recolour or "sketch" them.** Props: `size` (px, default 140), `label` (caption under the logo). Very dark logos (Next.js, GitHub, …) get a light plate behind them on a dark canvas, so they stay visible with their colour unchanged. `color` and `look="sketch"` exist but are not for normal use.
+  4. If a technology has no icon, fall back to a Lucide icon in an `IconBadge`, or a `Chip` with its name. Don't invent logos.
+  Logos are trademarks of their owners: use them to refer to the product, never to suggest endorsement. Put the logo of the video's own brand in `brands/` (the outro), not here.
+- Generic concepts (database, server, user, cloud, lock, …): Lucide icons from `lucide-react` (0.400) inside `IconBadge`. Don't use emoji or ✓-style Unicode symbols; use icons.
+- Photos and clip art: put them in `projects/<slug>/assets/` (see Assets).
 
 **What the engine already draws**
 - The background, audio, key phrases and the logo outro. Don't add subtitles, headers or logos.

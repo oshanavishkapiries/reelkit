@@ -48,11 +48,12 @@ The scripts print what to do next.
   - stay in the safe area, centred on `CX`
   - use only the semantic colours `C.*`
   - nothing under 30 px
+  - technologies and brands: `<TechIcon>` (look the name up with `icons.py`), never a hand-made logo
 
 ## Map
 
 - `core/rk.py`: shared Python (paths, config, project loading, `sync` code generation)
-- `engine/`: the single Remotion project for all videos. `RK_PROJECT` selects the project.
+- `engine/`: the single Remotion project for all videos. `RK_PROJECT` selects the project. Tech logos come from the local Simple Icons pack: `<TechIcon>`, find names with `skills/video-scenes/scripts/icons.py`.
 - `styles/`: `index.json` registry, plus `theme.json` and `guidelines.md` per style
 - `brands/`: optional outro logos
 - `README.md`: the human overview

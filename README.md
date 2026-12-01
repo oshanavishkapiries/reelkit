@@ -92,7 +92,7 @@ Then, inside Claude Code:
 /reelkit:video-script how database caching works
 ```
 
-Setup downloads about 1 GB once: npm packages plus the voice models (Kokoro ~330 MB, Whisper ~480 MB).
+Setup downloads about 1 GB once: npm packages (Remotion, roughjs and the Simple Icons logo pack) plus the voice models (Kokoro ~330 MB, Whisper ~480 MB).
 
 ### Other AI tools (Codex, Cursor, Copilot, Gemini CLI, …)
 
@@ -104,21 +104,29 @@ The skills are plain markdown plus Python/Node scripts, so any coding agent that
 
 Without any AI at all, the scripts work by hand. Each one has `--help`, and the order is setup → `new_project.py` → `voice.py` → `scaffold.py` / `dev.py` → `render.py`.
 
-## Styles
+## Style
 
-Scenes only use semantic colours (`C.text`, `C.accent`, `C.surface`, …) and the shared components, so one set of scenes works in every style.
+reelkit ships one style, **`excalidraw-dark`**: Excalidraw's dark mode.
 
-| Style | Look | Best for |
-|---|---|---|
-| `noir-chalk` (default) | matte black + grain, handwritten Caveat, red accent | tech explainers, concepts |
-| `clean-light` | warm paper + dot grid, Poppins/Inter, white cards, blue accent | product, business, LinkedIn |
-| `neon-pop` | violet gradient + grid, uppercase Space Grotesk, glowing cyan, faster motion | hype, AI/dev news, TikTok |
+| Style | Look |
+|---|---|
+| `excalidraw-dark` (default) | flat near-black canvas, hand-drawn wobbly shapes with hatch fills (drawn by [roughjs](https://roughjs.com), the library Excalidraw uses), handwritten Kalam + Patrick Hand fonts, soft red pen accent |
 
-**Add a style.** Copy a folder in `styles/`, then edit:
-- `theme.json`: colours, Google Fonts, background kind (`grain`, `paper`, `gradient`), key-phrase look (`underline`, `highlight`, `glow`), motion speed
+Scenes only use semantic colours (`C.text`, `C.accent`, `C.surface`, …) and the shared components, so scenes keep working if you add another style later. Shapes use fixed seeds, so the wobble is identical on every frame.
+
+**Add a style.** Copy `styles/excalidraw-dark/`, then edit:
+- `theme.json`: colours, Google Fonts, background kind (`plain`, `grain`, `paper`, `gradient`), key-phrase look (`scribble`, `underline`, `highlight`, `glow`), motion speed. The optional `rough` block turns on the hand-drawn look (`roughness`, `hachureGap`, …). Leave it out for clean CSS shapes.
 - `guidelines.md`: the design rules Claude follows when writing scenes
 
 Then register it in `styles/index.json`.
+
+## Icons and logos
+
+- **Tech logos** (React, Redis, Docker, PostgreSQL, …): `<TechIcon name="redis" />` draws the real logo from the local [Simple Icons](https://simpleicons.org) pack (3000+ logos, CC0, installed by setup, offline, no API). They keep their real shape and brand colour in every style (never restyled to the hand-drawn look). Find names with `python3 skills/video-scenes/scripts/icons.py <name>`.
+- **Generic icons** (database, server, user, …): Lucide, inside `IconBadge`.
+- **Your own images and clip art:** put them in `projects/<slug>/assets/` and use `staticFile('name.png')`.
+
+Logos are trademarks of their owners: use them to refer to the product, not to imply endorsement.
 
 ## Platforms
 
@@ -146,7 +154,9 @@ reelkit/
     video-render/          SKILL.md + scripts/render.py
   core/rk.py               shared: paths, config, project loading, `sync` code generation
   engine/                  the Remotion project shared by every video
-    src/lib.tsx            components: Title, Text, Chip, Card, IconBadge, DB, Flow, Mover, Meter, Ring, Phone
+    src/lib.tsx            components: Title, Text, Chip, Card, IconBadge, DB, Flow, Mover, Meter, Ring, Phone,
+                           Arrow, Circled, Underline (hand-drawn annotations),
+                           TechIcon (tech brand logos from the Simple Icons pack)
                            + timing helpers: cue('spoken words'), ease, pop, win
     src/theme.ts           colours, fonts, size, safe area (from the style, platform and voice)
     src/Main.tsx           background, voice-over, scene windows, key phrases, logo outro
@@ -179,7 +189,7 @@ There is one Remotion project, `engine/`, for every video. `RK_PROJECT` points i
 
 ## Good to know
 
-- **Rendering speed:** about 1–1.5 s per frame on a laptop CPU, so a 60 s video takes about 25–40 min. Heavy blur, drop-shadows and grain are the costliest effects.
+- **Rendering speed:** about 1–1.5 s per frame on a laptop CPU, so a 60 s video takes about 25–40 min. Heavy blur and drop-shadows are the costliest effects; hand-drawn (roughjs) shapes are cheap.
 - **TTS takes:** TTS is not perfectly repeatable, so timing belongs to a take. Scenes that use `cue('phrase')` stay in sync when you re-record; hard-coded seconds don't.
 - **Whisper spellings:** Whisper sometimes spells words differently, for example "BeetleCode" as "Beatle Code". Key phrases must match what it heard (`voice/word_timings.txt`). Sync tells you which ones don't.
 - **Linux:** setup installs Chrome's missing system libraries through apt when it can, and otherwise prints the command.

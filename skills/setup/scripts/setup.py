@@ -7,7 +7,8 @@
 
 Steps:
   1. Node.js >= 18 + npm, Python >= 3.9
-  2. Remotion engine: npm install in engine/
+  2. Remotion engine + icon pack: npm install in engine/ (Remotion, roughjs for the hand-drawn look,
+     simple-icons = 3000+ tech brand logos used by <TechIcon>)
   3. Browser: use the system Google Chrome / Chromium if there is one, else let Remotion
      download its own Chrome Headless Shell
   4. Voice: a Python venv in .reelkit/venv with kokoro-onnx (TTS) + faster-whisper (word timings)
@@ -181,13 +182,19 @@ def main():
         rk.die("fix the missing tools above, then re-run setup")
 
     # 2. Remotion engine
-    print("\n== 2/5 Remotion engine (engine/node_modules)")
-    if not (rk.ENGINE / "node_modules" / "remotion").exists() and not a.check:
+    print("\n== 2/5 Remotion engine and icon pack (engine/node_modules)")
+    nm = rk.ENGINE / "node_modules"
+    need = ["remotion", "roughjs", "simple-icons"]  # an older install may lack the newer packages: npm install adds them
+    if any(not (nm / n).exists() for n in need) and not a.check:
         r = run([rk.npx().replace("npx", "npm"), "install", "--no-audit", "--no-fund"], cwd=rk.ENGINE)
         if r.returncode:
             rk.die("npm install failed (see output above)")
-    ok = (rk.ENGINE / "node_modules" / "remotion").exists()
+    ok = (nm / "remotion").exists()
     line(OK if ok else NO, "remotion", "installed" if ok else "run setup without --check")
+    ok = (nm / "roughjs").exists()
+    line(OK if ok else NO, "roughjs (hand-drawn shapes)", "installed" if ok else "run setup without --check")
+    cat = rk.icon_catalog()
+    line(OK if cat else NO, "simple-icons (tech logos, CC0)", f"{len(cat)} icons; search with skills/video-scenes/scripts/icons.py" if cat else "run setup without --check")
 
     # 3. Browser
     print("\n== 3/5 Browser for rendering")
