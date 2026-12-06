@@ -1,19 +1,7 @@
 {
  "_doc": "Style registry read by /reelkit:video-scenes. Add a style: create styles/<id>/theme.json + guidelines.md, then add an entry here.",
- "default": "excalidraw-dark",
+ "default": "clean-light",
  "styles": [
-  {
-   "id": "excalidraw-dark",
-   "name": "Excalidraw Dark",
-   "path": "excalidraw-dark",
-   "summary": "Excalidraw's dark mode: flat near-black canvas, hand-drawn wobbly shapes with hatch fills, handwritten Kalam and Patrick Hand fonts, soft red pen accent.",
-   "best_for": [
-    "tech explainers",
-    "system diagrams",
-    "concepts",
-    "tutorials"
-   ]
-  },
   {
    "id": "clean-light",
    "name": "Clean Light",

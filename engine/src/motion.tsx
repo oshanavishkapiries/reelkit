@@ -276,6 +276,25 @@ export const BlurOut: React.FC<{at: number; dur?: number; children: React.ReactN
   );
 };
 
+// A soft light-grey panel that glides across the frame right to left with feathered edges. It fully
+// covers the frame at its midpoint, so the engine swaps scenes behind it. Engine plays it at every
+// scene change when the style sets "transition": {"kind": "wipe"} (centred on the cut).
+export const SoftWipe: React.FC<{at: number; dur?: number; color?: string}> = ({at, dur = 1.0, color}) => {
+  const t = useT();
+  const p = clamp01((t - at) / dur);
+  if (p <= 0 || p >= 1) return null;
+  const e = Easing.bezier(0.65, 0, 0.35, 1)(p); // smooth in-out, no jerk at the ends
+  const col = color ?? STYLE.transition?.color ?? C.dim;
+  const feather = W * 0.45;
+  const pw = W + 2 * feather;
+  const x = interpolate(e, [0, 1], [W, -pw]);
+  const f = (feather / pw) * 100;
+  return (
+    <div style={{position: 'absolute', left: x, top: 0, width: pw, height: H, pointerEvents: 'none',
+      background: `linear-gradient(90deg, transparent 0%, ${col} ${f}%, ${col} ${100 - f}%, transparent 100%)`}} />
+  );
+};
+
 // A thick light-grey ring segment sweeping diagonally across the frame while it rotates; the
 // engine plays it at every scene change when the style sets "transition": {"kind": "arc"}.
 export const ArcWipe: React.FC<{at: number; dur?: number; color?: string}> = ({at, dur = 0.9, color}) => {

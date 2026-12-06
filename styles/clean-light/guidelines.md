@@ -66,7 +66,7 @@ One layout per sentence. Keep the group centred on `CX`, inside `SA`, with gener
 
 **Leaving**
 - Inside a scene, finished groups leave quickly (≤ 0.3 s): fade plus slight scale-down (`out` on Tile/Bubble/ImageCard), or `BlurOut` for a screen or photo handing over to the next idea (blur, fade, soft white bloom).
-- Between scenes the engine plays the style's transition: a thick light-grey ring segment sweeps diagonally across the frame (`"transition": {"kind": "arc"}`). Scenes don't need their own exit at the very end.
+- Between scenes the engine plays the style's transition: a soft light-grey panel with feathered edges glides right to left across the frame and covers the cut (`"transition": {"kind": "wipe"}`; `"arc"` is the older ring sweep). Scenes don't need their own exit at the very end.
 
 **Rhythm**
 - Something new appears every 0.5-1.5 s: a word always, and an object on most key nouns. No layout stays unchanged for more than about 3 s. Add a bubble, a tile or a swoosh, or change the layout.
@@ -74,7 +74,7 @@ One layout per sentence. Keep the group centred on `CX`, inside `SA`, with gener
 - Motion is smooth and springy, never linear and never bouncy-cartoon: no rotation spins, no shaking, no flashing.
 
 **Sound** (pair it with the motion; see the Sound section in the skill)
-- `pop` on each bubble (`volume` 0.5-0.7), `swipe` on a tile row or a card sliding in, `click` or `typing` for UI and prompts, `ding` or `success` for a result, `whoosh` comes automatically with the arc transition. Automatic key-phrase pops are off in this style. Background music: `upbeat` or `tech`, low.
+- `pop` on each bubble (`volume` 0.5-0.7), `swipe` on a tile row or a card sliding in, `click` or `typing` for UI and prompts, `ding` or `success` for a result, `whoosh` comes automatically with the wipe transition. Automatic key-phrase pops are off in this style. Background music: `upbeat` or `tech`, low.
 
 ## Don't
 - No outlines, borders or hand-drawn shapes; no coloured accents; no gradients on the page.

@@ -4,7 +4,7 @@ import {FONT, H, HAS_AUDIO, HAS_LOGO, LOGO_AT, SA, SCENE_STARTS, SOUND, STYLE, T
 import {At, Bg, Sfx, ease, pop, useT, win} from './lib';
 import {WORDS} from '@gen/words';
 import {KEYS} from '@gen/keys';
-import {ArcWipe} from './motion';
+import {ArcWipe, SoftWipe} from './motion';
 import {KeyWords} from './KeyWords';
 import {SCENES} from '@gen/scenes';
 
@@ -70,6 +70,7 @@ export const Main: React.FC<{showSafe?: boolean}> = ({showSafe}) => {
           </AbsoluteFill>
         );
       })}
+      {STYLE.transition?.kind === 'wipe' && SCENE_STARTS.slice(1).map((a, i) => <SoftWipe key={i} at={a - 0.55} dur={1.1} />)}
       <KeyWords />
       <Outro />
       {showSafe && <SafeGuide />}

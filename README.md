@@ -106,17 +106,18 @@ Without any AI at all, the scripts work by hand. Each one has `--help`, and the 
 
 ## Style
 
-reelkit ships one style, **`excalidraw-dark`**: Excalidraw's dark mode.
+reelkit ships one style, **`clean-light`**: bright, premium product-explainer motion.
 
 | Style | Look |
 |---|---|
-| `excalidraw-dark` (default) | flat near-black canvas, hand-drawn wobbly shapes with hatch fills (drawn by [roughjs](https://roughjs.com), the library Excalidraw uses), handwritten Kalam + Patrick Hand fonts, soft red pen accent |
+| `clean-light` (default) | flat light-grey page, real logos in white bubbles and tiles on soft shadows, hubs with drawn connectors, screenshot cards, and the whole voice-over as word-by-word kinetic text with bold key words (built with the `@rk/motion` kit) |
 
-Scenes only use semantic colours (`C.text`, `C.accent`, `C.surface`, …) and the shared components, so scenes keep working if you add another style later. Shapes use fixed seeds, so the wobble is identical on every frame.
+Scenes only use semantic colours (`C.text`, `C.accent`, `C.surface`, …) and the shared components, so scenes keep working if you add another style later.
 
-**Add a style.** Copy `styles/excalidraw-dark/`, then edit:
-- `theme.json`: colours, Google Fonts, background kind (`plain`, `grain`, `paper`, `gradient`), key-phrase look (`scribble`, `underline`, `highlight`, `glow`), motion speed. The optional `rough` block turns on the hand-drawn look (`roughness`, `hachureGap`, …). Leave it out for clean CSS shapes.
-- `guidelines.md`: the design rules Claude follows when writing scenes
+**Add a style.** Copy `styles/clean-light/`, then edit:
+- `theme.json`: colours, Google Fonts, background kind (`plain`, `grain`, `paper`, `gradient`), key-phrase look (`none`, `scribble`, `underline`, `highlight`, `glow`), scene transition, motion speed. The optional `rough` block turns on a hand-drawn look via [roughjs](https://roughjs.com) (`roughness`, `hachureGap`, …). Leave it out for clean CSS shapes.
+- `guidelines.md`: the design rules the agent follows when writing scenes
+- `reference/` (optional): example frames the agent looks at before writing scenes
 
 Then register it in `styles/index.json`.
 

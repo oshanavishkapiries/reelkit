@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create a video project from the interview answers.
 
-  python3 new_project.py "<title>" --platform reels --duration 60 [--aspect 9:16] [--style excalidraw-dark]
+  python3 new_project.py "<title>" --platform reels --duration 60 [--aspect 9:16] [--style clean-light]
       [--safe-area on|off] [--voice af_heart] [--speed 1.0] [--brand beetlecode] [--slug my-video] [--brief brief.json | --brief-json '{...}']
 
 Writes projects/<slug>/: brief.json (the answers), script.json (format, voice, style and

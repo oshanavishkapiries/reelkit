@@ -99,7 +99,7 @@ export const S2: React.FC = () => {
 
 **Hand-drawn annotations** (`Arrow`, `Circled`, `Underline`): they draw themselves in from time `a`.
 - `<Arrow t={t} a={a} x1 y1 x2 y2 />`, `<Circled t={t} a={a}>…number…</Circled>`, `<Underline t={t} a={a} w={300} />`.
-- In the default style `Card`, `Chip`, `IconBadge`, `DB`, `Flow`, `Meter` and `Ring` are sketched by roughjs automatically. Never draw plain CSS borders or `border-radius` boxes yourself.
+- If a style's `theme.json` has a `rough` block, `Card`, `Chip`, `IconBadge`, `DB`, `Flow`, `Meter` and `Ring` are sketched by roughjs automatically. Never draw plain CSS borders or `border-radius` boxes yourself in such a style.
 
 **Sizes**
 - Phones are small. Nothing under 30 px.

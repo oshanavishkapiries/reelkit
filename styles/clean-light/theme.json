@@ -47,8 +47,8 @@
   "hold": 2.2
  },
  "transition": {
-  "kind": "arc",
-  "color": "#e4e4e4"
+  "kind": "wipe",
+  "color": "#e6e6e6"
  },
  "card": {
   "shadow": "0 22px 40px -12px rgba(0,0,0,0.30), 0 6px 12px rgba(0,0,0,0.08)",
