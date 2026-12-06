@@ -11,11 +11,12 @@ The reelkit root is two folders up from this skill's directory. Run scripts from
 
 ## 1. Interview the user
 
-Ask with your agent's question tool if it has one (AskUserQuestion in Claude Code), otherwise in chat. Ask in two or three rounds, not one long form. Skip anything the user already said.
+Ask with your agent's question tool if it has one (AskUserQuestion in Claude Code), otherwise in chat. Ask in three or four rounds, not one long form. Skip anything the user already said.
 
 **Round 1: format**
 - **Target platform:** Instagram Reels, TikTok, YouTube Shorts, YouTube (landscape), LinkedIn, or square feed. The ids are in `engine/platforms.json`.
 - **Duration:** offer 30 s, 60 s, 90 s or custom. Keep it within the platform cap (Reels and Shorts 180 s).
+- **Safe area:** ask this for every video, even though it has a default. Platforms cover part of the frame with their own UI (top bar, caption and buttons at the bottom, action rail on the right). Ask: "Keep all elements inside the platform's safe area (recommended for Reels, TikTok and Shorts), or use the full frame?" Pass the answer as `--safe-area on|off`. Off means a thin 40 px edge margin only, so use it for videos that are not for a platform feed (own website, presentation, a background-style video) or when the user wants edge-to-edge visuals.
 - **Aspect ratio:** only ask if they want something other than the platform default (9:16 for short-form, 16:9 YouTube, 4:5 LinkedIn).
 
 **Round 2: content**
@@ -24,7 +25,16 @@ Ask with your agent's question tool if it has one (AskUserQuestion in Claude Cod
 - **Tone:** calm explainer, energetic, or story-driven.
 - **Must-say points,** facts or examples. Also ask for a call to action (follow, link, product), if any.
 
-**Round 3: voice** (offer defaults)
+**Round 3: branding** (ask for every video, even if the user says nothing about it)
+- **Add branding to this video?** Yes or no. If no, skip the rest of this round and don't set `--brand`.
+- If yes, ask for the details:
+  - **Which brand:** one of the folders in `brands/` (`ls brands/`), or a new one.
+  - **New brand:** name, website or handle (for example `@name` or `name.com`), and a logo file (SVG preferred; ask the user for the path). Create `brands/<name>/brand.json` (`name`, `url`, `logo`) and copy the logo to `brands/<name>/logo.svg`. Keep any extra files (PNG logo, notes) in the same folder.
+  - **Where it appears:** the outro logo is built in (`brand` + `outro`). A "follow" or website line has to be spoken, so add it to the call to action in the script.
+  - **Any other brand material** (colours, product screenshots, photos): ask the user to put them in `projects/<slug>/assets/`. The video-scenes skill uses them.
+
+**Round 4: sound and voice** (offer defaults)
+- **Background music:** mood `calm`, `upbeat`, `tech` or `cinematic`, none, or the user's own track (ask for the file). Recommend one that fits the tone. Sound effects (clicks, whooshes, pops) are on by default; ask only if they want them off.
 - **Voice:** `af_heart` (US female, default), `am_michael` (US male), `bf_emma` (UK female) or `bm_george` (UK male). Run `python3 skills/video-voice/scripts/voice.py --list-voices` for all of them.
 - **Speed:** 1.0 by default. 1.1 suits energetic, 0.95 calm.
 
@@ -34,7 +44,7 @@ The visual style is chosen later in the **video-scenes** skill. If the user alre
 
 ```
 python3 skills/video-script/scripts/new_project.py "<title>" --platform <id> --duration <sec> \
-  [--aspect 9:16] [--voice af_heart] [--speed 1.0] [--style <id>] [--brand <name>] \
+  [--aspect 9:16] [--safe-area on|off] [--voice af_heart] [--speed 1.0] [--style <id>] [--brand <name>] \
   --brief-json '{"goal": "...", "audience": "...", "tone": "...", "points": ["..."], "cta": "..."}'
 ```
 

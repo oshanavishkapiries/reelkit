@@ -103,7 +103,9 @@ def platforms():
 
 
 def fmt(script):
-    """Resolve script.json "format" into width/height/fps/safe/max_seconds."""
+    """Resolve script.json "format" into width/height/fps/safe/max_seconds.
+    format.safe_area: true = platform safe area, false = full frame (40 px edge margin); unset = platform default,
+    but the skills must ask the user first. format.safe overrides the margins explicitly."""
     f = script.get("format", {})
     reg = platforms()
     pid = f.get("platform", "reels")
@@ -116,6 +118,8 @@ def fmt(script):
     w, h = reg["aspects"][aspect]
     # a custom aspect on a platform keeps a generic margin instead of the platform's UI rails
     safe = p["safe"] if aspect == p["aspect"] else {"top": 64, "bottom": 96, "left": 64, "right": 64}
+    if f.get("safe_area") is False:  # the user opted out of the platform safe area: full frame, thin edge margin only
+        safe = {"top": 40, "bottom": 40, "left": 40, "right": 40}
     return {"platform": pid, "aspect": aspect, "width": w, "height": h, "fps": f.get("fps", p["fps"]),
             "safe": f.get("safe", safe), "max_seconds": f.get("max_seconds", p["max_seconds"]),
             "target_seconds": f.get("duration")}
@@ -222,6 +226,33 @@ def scene_files(d):
     return sorted((p for p in (d / "scenes").glob("S*.tsx") if re.fullmatch(r"S\d+", p.stem)), key=lambda p: int(p.stem[1:]))
 
 
+def sound_config(s, d, pub, st=None):
+    """Background music and sound effects for the engine.
+
+    script.json "audio": {"music": {"file": "music.mp3", "volume": 0.16} | false,
+                          "sfx": {"volume": 0.7, "scene": "whoosh" | null, "key": "pop" | null} | false}
+    Music defaults to assets/music.(wav|mp3|m4a|ogg) when present. Effects need the library
+    (python3 skills/video-scenes/scripts/sound.py sfx); scene/key are the automatic effects.
+    """
+    cfg = s.get("audio") or {}
+    music = None
+    m = cfg.get("music", {})
+    if m is not False:
+        m = m if isinstance(m, dict) else {}
+        f = m.get("file") or next((x.name for x in sorted((d / "assets").glob("music.*")) if x.suffix.lower() in (".wav", ".mp3", ".m4a", ".ogg")), None) if (d / "assets").exists() else m.get("file")
+        if f and (pub / f).exists():
+            music = {"file": f, "volume": m.get("volume", 0.16), "duck": m.get("duck", 0.45)}
+        elif f:
+            say(f"WARNING: music file {f!r} not found in assets/")
+    sfx = None
+    e = cfg.get("sfx", {})
+    if e is not False and (pub / "sfx").exists():
+        e = e if isinstance(e, dict) else {}
+        sd = (st or {}).get("sfx", {})  # a style may change the automatic defaults
+        sfx = {"volume": e.get("volume", 0.7), "scene": e.get("scene", sd.get("scene", "whoosh")), "key": e.get("key", sd.get("key", "pop"))}
+    return {"music": music, "sfx": sfx}
+
+
 def sync(slug, quiet=False, strict=False):
     """Write <project>/build/gen/*.ts and build/public/ from script.json, style, voice and brand.
 
@@ -295,8 +326,12 @@ def sync(slug, quiet=False, strict=False):
     if pub.exists():
         shutil.rmtree(pub)
     pub.mkdir(parents=True)
+    sfx_lib = STATE / "sfx"  # built by skills/video-scenes/scripts/sound.py sfx; project assets/sfx/ overrides
+    if sfx_lib.exists():
+        shutil.copytree(sfx_lib, pub / "sfx")
     if (d / "assets").exists():
         shutil.copytree(d / "assets", pub, dirs_exist_ok=True)
+    audio = sound_config(s, d, pub, st)
     if real:
         shutil.copy(d / "voice" / "vo.wav", pub / "vo.wav")
     if logo:
@@ -321,7 +356,8 @@ def sync(slug, quiet=False, strict=False):
         + f"export const LOGO_AT = {round(logo_at, 2)};\n"
         + f"export const HAS_AUDIO = {ts(real)};\n"
         + f"export const LOGO = {ts(bool(logo))};\n"
-        + f"export const DRAFT = {ts(not real)};\n",
+        + f"export const DRAFT = {ts(not real)};\n"
+        + f"export const SOUND = {ts(audio)};\n",
         "keys.ts": head + "export const KEYS: [number, string][] = [\n" + "".join(f"  [{t}, {ts(x)}],\n" for t, x in keys) + "];\n",
         "words.ts": head + "// [start, end, word]\nexport const WORDS: [number, number, string][] = "
         + ts([[w["start"], w["end"], w["word"]] for w in words]) + ";\n",

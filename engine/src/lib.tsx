@@ -1,9 +1,9 @@
 import React, {useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Easing, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {LucideIcon} from 'lucide-react';
 import rough from 'roughjs';
 import * as SI from 'simple-icons';
-import {C, DISPLAY, FONT, FS, H, HS, MONO, RF, STYLE, W} from './theme';
+import {C, DISPLAY, FONT, FPS, FS, H, HS, MONO, RF, SOUND, STYLE, W} from './theme';
 import {WORDS} from '@gen/words';
 
 // ---------------------------------------------------------------- time helpers
@@ -40,6 +40,20 @@ export const cue = (phrase: string, after = 0, offset = 0): number => {
     if (ps.every((p, k) => WORDS[i + k] && norm(WORDS[i + k][2]) === p)) return WORDS[i][0] + offset;
   }
   throw new Error(`cue not found in voice-over: "${phrase}" (after ${after}s). Check voice/word_timings.txt`);
+};
+
+// ---------------------------------------------------------------- sound
+
+// A sound effect at absolute time `at` (seconds). Use in scenes, timed to the voice:
+//   <Sfx name="click" at={cue('press the button')} />
+// Names: python3 skills/video-scenes/scripts/sound.py sfx --list (or your own assets/sfx/<name>.wav).
+export const Sfx: React.FC<{name: string; at: number; volume?: number}> = ({name, at, volume = 1}) => {
+  if (!SOUND.sfx) return null;
+  return (
+    <Sequence from={Math.max(0, Math.round(at * FPS))} layout="none">
+      <Audio src={staticFile(`sfx/${name}.wav`)} volume={volume * SOUND.sfx.volume} />
+    </Sequence>
+  );
 };
 
 // ---------------------------------------------------------------- layout

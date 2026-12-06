@@ -2,7 +2,7 @@
 """Create a video project from the interview answers.
 
   python3 new_project.py "<title>" --platform reels --duration 60 [--aspect 9:16] [--style excalidraw-dark]
-      [--voice af_heart] [--speed 1.0] [--brand beetlecode] [--slug my-video] [--brief brief.json | --brief-json '{...}']
+      [--safe-area on|off] [--voice af_heart] [--speed 1.0] [--brand beetlecode] [--slug my-video] [--brief brief.json | --brief-json '{...}']
 
 Writes projects/<slug>/: brief.json (the answers), script.json (format, voice, style and
 placeholder scenes for the agent to replace), and empty scenes/, assets/, voice/.
@@ -23,6 +23,7 @@ def main():
     ap.add_argument("--slug")
     ap.add_argument("--platform", default="reels")
     ap.add_argument("--aspect")
+    ap.add_argument("--safe-area", choices=["on", "off"], help="on = keep content inside the platform's safe area (UI rails, captions); off = full frame. Ask the user.")
     ap.add_argument("--duration", type=int, default=60, help="target length in seconds")
     ap.add_argument("--style", help="style id from styles/index.json (can be chosen later in video-scenes)")
     ap.add_argument("--voice", default="af_heart")
@@ -57,6 +58,8 @@ def main():
     fmt = {"platform": a.platform, "duration": a.duration}
     if a.aspect:
         fmt["aspect"] = a.aspect
+    if a.safe_area:
+        fmt["safe_area"] = a.safe_area == "on"
     script = {
         "title": a.title,
         "format": fmt,

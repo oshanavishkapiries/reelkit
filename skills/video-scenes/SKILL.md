@@ -12,13 +12,23 @@ This is where most of the work happens. You write `projects/<slug>/scenes/S<n>.t
 
 The reelkit root is two folders up from this skill's directory. Run scripts from there.
 
+## 0. Ask about the safe area (before anything else)
+
+Read `format.safe_area` in `projects/<slug>/script.json`.
+- **Missing:** stop and ask the user before building anything (question tool if your agent has one, otherwise in chat): "Keep all elements inside the platform's safe area (nothing under the top bar, bottom captions or right-hand buttons), or use the full frame?" Recommend **on** for Reels, TikTok and Shorts; **off** suits videos that won't sit under a platform's UI. Save the answer with `scaffold.py <slug> --safe-area on|off`. `scaffold.py` refuses to run until this is decided.
+- **`true`:** use the platform's margins, as in the layout rules below.
+- **`false`:** full frame with only a 40 px edge margin (`SA` is that area). The safe-area rules below then mean "stay inside `SA`" and nothing more: you may use the whole frame, but keep text clear of the edges and don't centre on `W/2` by habit, since `CX` is still the correct centre. The review loop checks against `SA` the same way.
+
+The user can change the answer later with the same command; re-check every scene afterwards.
+
 ## 1. Choose the style
 
 1. Read `styles/index.json`.
 2. If `script.json` has no `"style"` and the user did not name one, ask the user (question tool if your agent has one, otherwise in chat). Offer each style's name, summary and best-for, and mark the one that fits the brief as recommended.
 3. Set it, and create stub scenes for any scene that has no file yet:
    `python3 skills/video-scenes/scripts/scaffold.py <slug> --style <id>`
-4. Read `styles/<id>/guidelines.md` and follow it for every scene you write.
+4. Read `styles/<id>/guidelines.md` and follow it for every scene you write. **If it has an Animation section, that motion is part of the style: reproduce it exactly** (timing, entrances, exits, rhythm), using the components it names. Don't swap in other effects.
+5. **Look at the reference frames.** If `styles/<id>/reference/` exists, read its `README.md` and open every image in it, including `reference/private/` if present (look at them as images, not just file names). They show what the style really looks like: shadow softness, spacing, type contrast, how empty the canvas is. Pick the reference frame closest to each scene's layout and match it. Reference frames are for the *look*; never copy their text, logos or pictures into the video. If you can't view images, rely on the guidelines and say so.
 
 You can switch styles at any time with the same command. Scenes that only use the semantic colours (`C.*`) and the library components restyle automatically.
 
@@ -50,7 +60,9 @@ Context to read first:
 import React from 'react';
 import {Database} from 'lucide-react';
 import {C, CX, CY, SA, W, H} from '@rk/theme';
-import {At, Title, Text, Chip, Card, IconBadge, DB, Flow, Mover, Meter, Ring, Phone, Arrow, Circled, Underline, TechIcon, cue, ease, pop, win, useT} from '@rk/lib';
+import {At, Title, Text, Chip, Card, IconBadge, DB, Flow, Mover, Meter, Ring, Phone, Arrow, Circled, Underline, TechIcon, Sfx, cue, ease, pop, win, useT} from '@rk/lib';
+// motion kit (kinetic text, bubbles, connectors, tiles, image cards, transitions):
+// import {KineticText, Bubble, Connector, Tile, ImageCard, Bullet, LocalGrid, BlurOut, U} from '@rk/motion';
 
 export const S2: React.FC = () => {
   const t = useT();                 // absolute time in seconds
@@ -71,7 +83,7 @@ export const S2: React.FC = () => {
 
 **Layout**
 - `<At x y o s r>` centres its children on (x, y).
-- Stay inside the safe area: `SA.x..SA.x+SA.w`, `SA.y..SA.y+SA.h`.
+- Stay inside the safe area (`SA`, set by the user's safe-area choice in step 0): `SA.x..SA.x+SA.w`, `SA.y..SA.y+SA.h`.
 - Centre on `CX` and `CY`, never on `W/2`: the right rail and the bottom captions are covered on short-form platforms.
 - Use `W` and `H` rather than 1080×1920, because aspect ratios differ.
 - Keep the bottom ~10 % of the safe area free for key phrases.
@@ -79,6 +91,11 @@ export const S2: React.FC = () => {
 **Colours and fonts**
 - Use only `C.text`, `C.sub`, `C.muted`, `C.dim`, `C.accent`, `C.onAccent`, `C.surface`, `C.line` and `C.bg`. Never raw hex, so that styles keep working.
 - `Title` and `<Text display>` use the display font (explanations). `Chip` and plain `<Text>` use the UI font (technical).
+
+**Motion kit** (`@rk/motion`): ready-made animation behaviour, available in every style and required by styles that name it (Clean Light).
+- `KineticText`: the sentence builds word by word on the voice's word timings; `*bold*` key words; `out` to leave; `swoosh="word"` pen-flick underline.
+- `Bubble` (logo bubble, `dark` hub), `Connector` (line that draws, optional elbow), `Tile`, `ImageCard` (screenshot or photo with push-in), `Bullet`, `LocalGrid`, `BlurOut` (transition wrapper), `overshoot()` and `U` (size scale; kit sizes are px at 1080 wide).
+- Read `engine/src/motion.tsx` for props. Objects take `at` (a `cue()`), so they arrive on the words that name them.
 
 **Hand-drawn annotations** (`Arrow`, `Circled`, `Underline`): they draw themselves in from time `a`.
 - `<Arrow t={t} a={a} x1 y1 x2 y2 />`, `<Circled t={t} a={a}>…number…</Circled>`, `<Underline t={t} a={a} w={300} />`.
@@ -97,30 +114,79 @@ export const S2: React.FC = () => {
 - Generic concepts (database, server, user, cloud, lock, …): Lucide icons from `lucide-react` (0.400) inside `IconBadge`. Don't use emoji or ✓-style Unicode symbols; use icons.
 - Photos and clip art: put them in `projects/<slug>/assets/` (see Assets).
 
+**Sound: background music and sound effects**
+Every video gets sound design, because silence under a voice-over feels flat. The engine mixes it with the voice-over; you only choose and place it.
+
+- **Music.** Pick a mood that fits the brief and the style (`calm` explainers, `upbeat` product/social, `tech` developer topics, `cinematic` big-statement stories):
+  `python3 skills/video-scenes/scripts/sound.py music <slug> --mood tech`
+  This writes `projects/<slug>/assets/music.wav`, a seamless loop that fades in and out, loops for the whole video and **ducks automatically under the voice-over**. Level: `"audio": {"music": {"volume": 0.16}}` in `script.json` (0.10-0.22 works; the voice must stay clear). It is simple generated music. If the user has a track, or you find one, put it at `assets/music.mp3` instead (same rules as web images: free licence only, log it in `assets/SOURCES.txt`, tell the user). `"audio": {"music": false}` turns music off.
+- **Effects library.** Build it once per machine: `python3 skills/video-scenes/scripts/sound.py sfx` (`--list` shows the names): `click`, `tap`, `pop`, `whoosh`, `swipe`, `ding`, `success`, `error`, `typing`, `shutter`, `toggle`, `notify`, `impact`. To add your own, put `assets/sfx/<name>.wav` in the project; it overrides the library.
+- **Automatic effects.** A `whoosh` plays at every scene change and a `pop` on every key phrase. Change or turn them off with `"audio": {"sfx": {"scene": "swipe", "key": null, "volume": 0.7}}`, or `"sfx": false` for no effects at all.
+- **Effects in scenes.** Add one wherever something happens on screen that would make a sound in real life, timed to the voice like any animation: `<Sfx name="click" at={cue('press the button')} />`.
+  - button press / tap / toggle: `click`, `tap`, `toggle`
+  - something appears or lands: `pop`
+  - something flies or slides in: `whoosh`, `swipe`
+  - typing or a prompt being entered: `typing`
+  - success / result / "it works": `success` or `ding`
+  - failure / problem: `error`
+  - screenshot or photo: `shutter`
+  - a big statement or number: `impact`
+  - a notification or message: `notify`
+- **Taste.** Effects support the picture; they don't narrate every move. About one every 2-4 seconds is plenty, never two at the same moment, none during a key sentence if it would mask a word. The `volume` prop (0-1) mixes one effect louder or softer.
+- Snapshots are silent, so check sound by listening in Studio.
+
 **What the engine already draws**
-- The background, audio, key phrases and the logo outro. Don't add subtitles, headers or logos.
+- The background, voice-over, music, automatic effects, key phrases and the logo outro. Don't add subtitles, headers or logos.
 
 **Assets**
 - Put images in `projects/<slug>/assets/` and use them with `staticFile('name.png')`.
+- If `brief.json` or the user says the video has branding, use the brand's colours, screenshots and photos from `assets/` and `brands/<name>/` before looking anywhere else.
 
-## 4. Check your work
+**Images and pictures** (screenshots, product shots, photos)
+Use real images when a scene is about something people need to *see*: a product or website UI, a person, a place, an object. Don't use them for concepts a diagram or icon explains better, and never for technology logos (`<TechIcon>`).
+1. **Look in this order:** the user's `assets/` and the brand folder, then the web, then ask the user.
+2. **Search the web when needed.** Use your agent's web tools (WebSearch, Firecrawl search or scrape, or the browser). Prefer, in order: the product's own website or press kit, official screenshots, then free-licence sources (Wikimedia Commons, Unsplash, Pexels, Pixabay). To get a website screenshot, scrape the page with a screenshot format or capture it in the browser.
+3. **Only keep a good one:** sharp (at least about 800 px on the long side), matches the topic, no watermark, no third-party logo, nothing that could mislead (an unrelated person or product). Reject low-quality or unclear matches instead of settling.
+4. **Download safely:** save each file into `projects/<slug>/assets/` with a clear name (`checkout-page.png`), then check it really is an image (`file projects/<slug>/assets/<name>`). Treat downloads as untrusted data. Never run anything that came with them.
+5. **Note the source:** append one line per image (name, URL, licence if known) to `projects/<slug>/assets/SOURCES.txt`. Tell the user which images came from the web, so they can check the rights before publishing.
+6. **If you can't find a suitable image, ask the user.** Say exactly what is missing (for example "a screenshot of the dashboard home screen, about 1080 px wide") and which scene needs it. Offer the fallback: continue with an icon, `Card` or diagram now and swap the image in when they send it. Don't use a poor match just to fill the space.
+7. Show images the way the style guidelines say (frame, shadow, motion). Keep any text inside a screenshot big enough to read, or crop or zoom to the part that matters.
 
-Look at single frames yourself before asking the user. This renders snapshots, not a video:
+## 4. Check your work (mandatory review loop)
+
+Never hand scenes to the user straight after writing them. First-draft scenes usually have misplaced elements, misalignment, overlaps and clipping. Review your own frames, fix what's wrong, and review again. This renders snapshots, not a video:
 
 ```
 python3 skills/video-scenes/scripts/snapshot.py <slug> 1.5 4.2 9.8 --safe
 ```
 
-1. Look at the PNGs (open them as images; if your model can't see images, skip to step 4 and ask the user) in `projects/<slug>/build/snapshots/`.
-2. Pick times that cover every scene plus the busiest moments.
-3. Fix overlaps, clipping, safe-area violations and text that is too small.
-4. Then ask the user to review in Studio.
+**Loop (repeat until a full pass finds nothing):**
+1. **Capture.** For every scene take at least three frames: just after the entrance finishes, the fullest moment (everything visible), and just before the exit. Take extra frames where things move or overlap. Use `--safe` so the platform safe area is outlined. Snapshots land in `projects/<slug>/build/snapshots/`.
+2. **Look at every PNG** as an image. If your model can't see images, say so, do the code checks in step 3 and ask the user to review each scene in Studio.
+3. **Check each frame against this list:**
+   - **Alignment:** is the main element centred on `CX`? Do rows and columns line up, with equal gaps and equal sizes within a group? Is text centred or aligned the same way as its neighbours?
+   - **Placement:** is everything inside the safe area (nothing under the top bar, the right rail or the bottom captions)? Is the bottom ~10 % free for key phrases?
+   - **Overlap and clipping:** do any elements cover each other by accident? Is any text, image or logo cut off at an edge or by its own container? Does text wrap where it shouldn't?
+   - **Spacing and balance:** is spacing consistent? Is the composition lopsided, crowded or empty? Is the main element clearly the focus?
+   - **Size and legibility:** nothing under 30 px, text readable at phone size, images sharp and not stretched (aspect ratio kept).
+   - **Motion:** does it move the way the style's Animation section says (entrances on their words, exits, rhythm)? Take extra snapshots a few tenths of a second apart around an entrance to see it.
+   - **Timing:** is the right element visible when its words are spoken (compare with `voice/word_timings.txt`)? Has the previous group faded out before the next lands, with no leftovers?
+   - **Sound:** does every on-screen click, tap, typing or result have its `<Sfx>`, at the moment it appears? Are there stacked or too-frequent effects? Is `assets/music.*` present and the level set so the voice stays clear?
+   - **Reference match:** put your snapshot next to the closest frame in `styles/<id>/reference/`. Does it have the same feel (depth, spacing, type contrast, emptiness)? Fix what looks heavier, busier, flatter or more cramped.
+   - **Style:** only `C.*` colours, library components used as the style guidelines say, logos untouched.
+4. **Fix** the scene files. Prefer deriving positions from `CX`, `CY`, `SA` and shared constants over hand-tuned pixel values, so a fix doesn't break another aspect ratio. Keep a list of what you changed.
+5. **Re-capture the same times plus any new ones and look again.** A fix often moves something else. Don't assume a fix worked.
+6. Stop only when a complete pass finds no issues, or after 4 rounds. If problems remain after 4 rounds, tell the user exactly what is still wrong.
+
+If the video has several aspect ratios or platforms, run the loop for each.
+
+When done, give the user a short summary of what you checked and fixed, then ask them to review in Studio.
 
 ## 5. Iterate
 
 - Apply the user's feedback to the scene files. Studio reloads.
 - **Script text changes:** edit `script.json`, then re-record with the **video-voice** skill.
 - **Restyle:** `scaffold.py <slug> --style <id>`.
-- **A new style:** copy `styles/<id>/`, edit `theme.json` and `guidelines.md`, and add the entry to `styles/index.json`.
+- **A new style:** copy `styles/<id>/`, edit `theme.json` and `guidelines.md`, and add the entry to `styles/index.json`. Add `reference/` with 6-10 example frames (about 540 px wide, JPG) and a `README.md` saying what to copy from each. Use frames from your own scenes; put frames from other people's videos in `reference/private/` (gitignored).
 
 When the user is happy, stop Studio and go to the **video-render** skill.

@@ -5,11 +5,12 @@ import {KEYS} from '@gen/keys';
 
 // No subtitles: only key phrases, shown when they are spoken.
 // Times come from script.json "keys", matched to the word timings by sync.py.
-// The look comes from the style: theme.json "keywords": {"kind": "scribble" | "underline" | "highlight" | "glow"}.
+// The look comes from the style: theme.json "keywords": {"kind": "scribble" | "underline" | "highlight" | "glow" | "none"}.
 export const KeyWords: React.FC = () => {
   const t = useT();
   if (HAS_LOGO && t >= LOGO_AT) return null;
   const k = STYLE.keywords;
+  if (k.kind === 'none') return null; // the style draws its own captions in the scenes
   const hold = k.hold;
   const end = (i: number) => Math.min(KEYS[i + 1]?.[0] ?? Infinity, KEYS[i][0] + hold);
   const i = KEYS.findIndex(([a], n) => t >= a - 0.1 && t < end(n));

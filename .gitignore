@@ -6,6 +6,9 @@ projects/
 *.mov
 *.webm
 
+# third-party reference frames used to study a style (local only)
+styles/*/reference/private/
+
 # dependencies / caches
 node_modules/
 __pycache__/

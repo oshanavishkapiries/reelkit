@@ -1,7 +1,10 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, staticFile} from 'remotion';
-import {FONT, H, HAS_AUDIO, HAS_LOGO, LOGO_AT, SA, SCENE_STARTS, STYLE, TOTAL, W} from './theme';
-import {At, Bg, ease, pop, useT, win} from './lib';
+import {FONT, H, HAS_AUDIO, HAS_LOGO, LOGO_AT, SA, SCENE_STARTS, SOUND, STYLE, TOTAL, W} from './theme';
+import {At, Bg, Sfx, ease, pop, useT, win} from './lib';
+import {WORDS} from '@gen/words';
+import {KEYS} from '@gen/keys';
+import {ArcWipe} from './motion';
 import {KeyWords} from './KeyWords';
 import {SCENES} from '@gen/scenes';
 
@@ -22,6 +25,29 @@ const Outro: React.FC = () => {
   );
 };
 
+// Background music: loops, fades in and out, and dips while the voice-over is speaking.
+const Music: React.FC = () => {
+  const t = useT();
+  const m = SOUND.music;
+  if (!m) return null;
+  const speaking = HAS_AUDIO && WORDS.some(([a, b]) => t >= a - 0.15 && t <= b + 0.25);
+  const duck = speaking ? m.duck : 1;
+  const edge = Math.min(ease(t, 0, 1.2), 1 - ease(t, TOTAL - 1.5, 1.5));
+  return <Audio src={staticFile(m.file)} loop volume={m.volume * duck * edge} />;
+};
+
+// Automatic effects: a whoosh at each scene change, a pop on each key phrase.
+const AutoSfx: React.FC = () => {
+  const e = SOUND.sfx;
+  if (!e) return null;
+  return (
+    <>
+      {e.scene && SCENE_STARTS.slice(1).map((a, i) => <Sfx key={`s${i}`} name={e.scene} at={Math.max(0, a - 0.12)} volume={0.8} />)}
+      {e.key && KEYS.map(([a], i) => <Sfx key={`k${i}`} name={e.key} at={a} volume={0.6} />)}
+    </>
+  );
+};
+
 // The engine draws the background, voice-over, scene windows, key phrases and outro.
 // Scenes only draw their own content.
 export const Main: React.FC<{showSafe?: boolean}> = ({showSafe}) => {
@@ -30,7 +56,10 @@ export const Main: React.FC<{showSafe?: boolean}> = ({showSafe}) => {
   return (
     <AbsoluteFill style={{fontFamily: FONT}}>
       <Bg />
+      {STYLE.transition?.kind === 'arc' && SCENE_STARTS.slice(1).map((a, i) => <ArcWipe key={i} at={a - 0.35} />)}
       {HAS_AUDIO && <Audio src={staticFile('vo.wav')} />}
+      <Music />
+      <AutoSfx />
       {SCENES.map((S, i) => {
         const a = SCENE_STARTS[i];
         const b = Math.min(i + 1 < SCENE_STARTS.length ? SCENE_STARTS[i + 1] : TOTAL + 1, end);

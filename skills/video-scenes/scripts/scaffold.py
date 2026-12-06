@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prepare a project for scene work: set the style and create stub scenes.
 
-  python3 scaffold.py <slug> [--style <id>] [--list-styles]
+  python3 scaffold.py <slug> [--style <id>] [--safe-area on|off] [--list-styles]
 
 --style writes script.json "style". Then every script scene without scenes/S<n>.tsx gets a
 stub (from engine/scene-stub.tsx) that already compiles and is timed to its first words.
@@ -19,6 +19,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("slug", nargs="?")
     ap.add_argument("--style")
+    ap.add_argument("--safe-area", choices=["on", "off"], help="platform safe area on/off (writes script.json format.safe_area). Ask the user first.")
     ap.add_argument("--list-styles", action="store_true")
     a = ap.parse_args()
     idx = rk.styles_index()
@@ -35,7 +36,13 @@ def main():
         s["style"] = a.style
         rk.write_json(d / "script.json", s)
         rk.say(f"style -> {a.style}")
-    elif not s.get("style"):
+    if a.safe_area:
+        s.setdefault("format", {})["safe_area"] = a.safe_area == "on"
+        rk.write_json(d / "script.json", s)
+        rk.say(f"safe area -> {a.safe_area}")
+    elif "safe_area" not in s.get("format", {}):
+        rk.die("safe area not decided yet. Ask the user whether to keep content inside the platform safe area, then pass --safe-area on|off.")
+    if not s.get("style"):
         rk.die("no style chosen yet. Ask the user, then pass --style <id> (see --list-styles).")
 
     stub = (rk.ENGINE / "scene-stub.tsx").read_text(encoding="utf-8")
@@ -57,6 +64,12 @@ def main():
     extra = [p.name for p in rk.scene_files(d) if int(p.stem[1:]) > len(s["scenes"])]
     if extra:
         rk.say(f"WARNING: {', '.join(extra)} have no script scene and are ignored; delete them if they are leftovers")
+    ref = rk.STYLES / s["style"] / "reference"
+    imgs = sorted(p for p in ref.rglob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")) if ref.exists() else []
+    if imgs:
+        rk.say(f"REFERENCE: open and look at these example frames of the {s['style']} style before writing scenes (read {ref / 'README.md'}):")
+        for p in imgs:
+            rk.say(f"  {p}")
     rk.sync(a.slug)
 
 

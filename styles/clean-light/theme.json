@@ -1,0 +1,71 @@
+{
+ "id": "clean-light",
+ "colors": {
+  "bg": "#f2f2f2",
+  "text": "#1f1f1f",
+  "sub": "#3a3a3a",
+  "muted": "#b9b9b9",
+  "dim": "#dedede",
+  "accent": "#1f1f1f",
+  "onAccent": "#f2f2f2",
+  "surface": "#ffffff",
+  "line": "#ececec"
+ },
+ "fonts": {
+  "display": {
+   "family": "Inter Tight",
+   "weights": [
+    "400",
+    "600",
+    "700",
+    "800"
+   ],
+   "scale": 1.0
+  },
+  "ui": {
+   "family": "Inter",
+   "weights": [
+    "400",
+    "600",
+    "700"
+   ],
+   "scale": 1.0
+  }
+ },
+ "bg": {
+  "kind": "plain"
+ },
+ "title": {
+  "uppercase": false,
+  "glow": false,
+  "weight": 700
+ },
+ "keywords": {
+  "kind": "none",
+  "y": 0.62,
+  "size": 72,
+  "hold": 2.2
+ },
+ "transition": {
+  "kind": "arc",
+  "color": "#e4e4e4"
+ },
+ "card": {
+  "shadow": "0 22px 40px -12px rgba(0,0,0,0.30), 0 6px 12px rgba(0,0,0,0.08)",
+  "shadowBig": "0 40px 70px -18px rgba(0,0,0,0.38), 0 10px 22px rgba(0,0,0,0.10)"
+ },
+ "db": {
+  "edge": "#d4d4d4",
+  "mid": "#e6e6e6",
+  "top": "#f7f7f7",
+  "stroke": "#1f1f1f"
+ },
+ "motion": {
+  "speed": 1.0
+ },
+ "logo_width": 600,
+ "sfx": {
+  "scene": "whoosh",
+  "key": null
+ }
+}
