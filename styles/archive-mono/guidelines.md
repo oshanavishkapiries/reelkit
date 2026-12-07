@@ -58,7 +58,7 @@ Keep content in `SA`, centred on `CX`. One layout per sentence.
 - All timing comes from `cue()`. No fixed seconds except small offsets (±0.1-0.4 s).
 
 **Sound**
-- Music: `python3 skills/video-scenes/scripts/sound.py music <slug> --mood cinematic` (slow, minor, no drums), low. A soft `whoosh` comes automatically with each blur cut. Add `typing` under `TypeText`, `shutter` or `impact` (low volume) on montage cuts, and nothing on word stamps.
+- Music: `python3 skills/video-scenes/scripts/sound.py music <slug> --mood cinematic` (slow, minor, no drums), low. A rising `swell` comes automatically with each blur cut (it ends on the cut). Add `typing` under `TypeText`, `shutter` or `impact` (low volume) on montage cuts, and nothing on word stamps.
 
 ## Don't
 - No colour accents, no bright UI cards, no tech logos, no emoji.

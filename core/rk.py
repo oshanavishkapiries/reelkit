@@ -230,9 +230,11 @@ def sound_config(s, d, pub, st=None):
     """Background music and sound effects for the engine.
 
     script.json "audio": {"music": {"file": "music.mp3", "volume": 0.16} | false,
-                          "sfx": {"volume": 0.7, "scene": "whoosh" | null, "key": "pop" | null} | false}
+                          "sfx": {"volume": 0.7, "scene": "swell" | null, "scene_lead": 0.78, "key": "pop" | null} | false}
     Music defaults to assets/music.(wav|mp3|m4a|ogg) when present. Effects need the library
     (python3 skills/video-scenes/scripts/sound.py sfx); scene/key are the automatic effects.
+    scene_lead = seconds the scene sound starts before the cut (0.78 for "swell", which rises into the cut;
+    about 0.12 for sounds that hit at their start, like "whoosh").
     """
     cfg = s.get("audio") or {}
     music = None
@@ -249,7 +251,13 @@ def sound_config(s, d, pub, st=None):
     if e is not False and (pub / "sfx").exists():
         e = e if isinstance(e, dict) else {}
         sd = (st or {}).get("sfx", {})  # a style may change the automatic defaults
-        sfx = {"volume": e.get("volume", 0.7), "scene": e.get("scene", sd.get("scene", "whoosh")), "key": e.get("key", sd.get("key", "pop"))}
+        scene = e.get("scene", sd.get("scene", "swell"))
+        lead = e.get("scene_lead", sd.get("scene_lead") if "scene" not in e else None)
+        if lead is None:
+            lead = 0.78 if scene == "swell" else 0.12
+        if scene and not (pub / "sfx" / f"{scene}.wav").exists():
+            say(f"WARNING: scene sound {scene!r} not found: rebuild the library (sound.py sfx) or add assets/sfx/{scene}.wav")
+        sfx = {"volume": e.get("volume", 0.7), "scene": scene, "scene_lead": lead, "key": e.get("key", sd.get("key", "pop"))}
     return {"music": music, "sfx": sfx}
 
 

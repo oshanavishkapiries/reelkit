@@ -74,7 +74,7 @@ One layout per sentence. Keep the group centred on `CX`, inside `SA`, with gener
 - Motion is smooth and springy, never linear and never bouncy-cartoon: no rotation spins, no shaking, no flashing.
 
 **Sound** (pair it with the motion; see the Sound section in the skill)
-- `pop` on each bubble (`volume` 0.5-0.7), `swipe` on a tile row or a card sliding in, `click` or `typing` for UI and prompts, `ding` or `success` for a result, `whoosh` comes automatically with the wipe transition. Automatic key-phrase pops are off in this style. Background music: `upbeat` or `tech`, low.
+- `pop` on each bubble (`volume` 0.5-0.7), `swipe` on a tile row or a card sliding in, `click` or `typing` for UI and prompts, `ding` or `success` for a result, a rising `swell` comes automatically with the wipe transition (it ends on the cut). Automatic key-phrase pops are off in this style. Background music: `upbeat` or `tech`, low.
 
 ## Don't
 - No outlines, borders or hand-drawn shapes; no coloured accents; no gradients on the page.

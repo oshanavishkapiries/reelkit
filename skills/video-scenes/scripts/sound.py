@@ -117,6 +117,15 @@ def sfx_whoosh(sec=0.6, lo=300, hi=4500):
     return lowpass(noise(sec), cut) * bell
 
 
+def sfx_swell(sec=0.8):
+    """airy reverse-cymbal rise that stops dead at the end: play it so the end lands on the cut"""
+    p = np.linspace(0, 1, int(SR * sec))
+    x = highpass(noise(sec), 2500) * p ** 3 + lowpass(noise(sec), 1200) * p ** 4 * 0.4
+    n = int(SR * 0.012)
+    x[-n:] *= np.linspace(1, 0, n)
+    return x
+
+
 def sfx_swipe():
     return sfx_whoosh(0.28, 600, 7000)
 
@@ -186,6 +195,7 @@ SFX = {
     "pop": (sfx_pop, "bubble pop, an element appears"),
     "whoosh": (sfx_whoosh, "scene change / something flies in"),
     "swipe": (sfx_swipe, "short fast swipe, quick move"),
+    "swell": (sfx_swell, "reverse swell rising into a scene change (default scene sound; ends on the cut)"),
     "ding": (sfx_ding, "single highlight bell"),
     "success": (sfx_success, "rising chime: done / works / win"),
     "error": (sfx_error, "low double buzz: fail / problem"),

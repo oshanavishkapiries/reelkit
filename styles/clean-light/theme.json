@@ -65,7 +65,8 @@
  },
  "logo_width": 600,
  "sfx": {
-  "scene": "whoosh",
-  "key": null
+  "scene": "swell",
+  "key": null,
+  "scene_lead": 0.78
  }
 }

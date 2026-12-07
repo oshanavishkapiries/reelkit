@@ -37,13 +37,14 @@ const Music: React.FC = () => {
   return <Audio src={staticFile(m.file)} loop volume={m.volume * duck * edge} />;
 };
 
-// Automatic effects: a whoosh at each scene change, a pop on each key phrase.
+// Automatic effects: a sound at each scene change (starting scene_lead s before the cut, so a rising
+// sound like "swell" ends on it), a pop on each key phrase.
 const AutoSfx: React.FC = () => {
   const e = SOUND.sfx;
   if (!e) return null;
   return (
     <>
-      {e.scene && SCENE_STARTS.slice(1).map((a, i) => <Sfx key={`s${i}`} name={e.scene} at={Math.max(0, a - 0.12)} volume={0.8} />)}
+      {e.scene && SCENE_STARTS.slice(1).map((a, i) => <Sfx key={`s${i}`} name={e.scene} at={Math.max(0, a - (e.scene_lead ?? 0.12))} volume={0.8} />)}
       {e.key && KEYS.map(([a], i) => <Sfx key={`k${i}`} name={e.key} at={a} volume={0.6} />)}
     </>
   );

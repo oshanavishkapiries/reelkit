@@ -36,7 +36,7 @@ The scripts print what to do next.
 - **Everything runs locally.** Don't add cloud GPUs, Colab or paid APIs unless the user asks.
 - **Never commit project output.** `projects/` (scripts, voice, scenes, builds, videos) and `.reelkit/` (venv, models, config) are gitignored. Keep it that way.
 - **The scenes step is preview only.** It runs Remotion Studio (`dev.py`) and may take single-frame PNG snapshots (`snapshot.py`) to check layout, but it never renders a video. Only the render step renders, and only once the user has approved the scenes.
-- **Add sound to every video.** Background music (`sound.py music`) and sound effects (`<Sfx>`, plus the automatic whoosh and pop) as described in `skills/video-scenes/SKILL.md`. Music and effects are generated locally; use only free-licence audio from the web and log its source.
+- **Add sound to every video.** Background music (`sound.py music`) and sound effects (`<Sfx>`, plus the automatic scene swell and key pop) as described in `skills/video-scenes/SKILL.md`. Music and effects are generated locally; use only free-licence audio from the web and log its source.
 - **Review your own scenes before showing them.** After writing scenes, snapshot frames, look at them, fix misplacement, misalignment, overlaps and clipping, and look again (loop in `skills/video-scenes/SKILL.md`, section 4).
 - **Ask the user** at these points; don't guess:
   - the interview answers (platform, duration, …)
