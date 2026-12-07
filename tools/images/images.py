@@ -43,7 +43,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "core"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "core"))
 import rk  # noqa: E402
 
 UA = "reelkit/2.0 (local explainer-video tool; python-urllib)"
@@ -362,7 +362,7 @@ def cmd_search(a):
     rk.say(f"{len(items)} candidates in {out}")
     if sheet:
         rk.say(f"contact sheet: {sheet}  (look at it before picking)")
-    rk.say(f"next: python3 skills/video-scenes/scripts/images.py pick {a.slug} {set_name} <number> [--as name.jpg]")
+    rk.say(f"next: python3 tools/images/images.py pick {a.slug} {set_name} <number> [--as name.jpg]")
 
 
 def cmd_pick(a):

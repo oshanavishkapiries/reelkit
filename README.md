@@ -122,11 +122,22 @@ Scenes only use semantic colours (`C.text`, `C.accent`, `C.surface`, …) and th
 
 Then register it in `styles/index.json`.
 
+## Tool library
+
+Every helper a video can use lives in one library, `tools/`, shared by all styles: free photo search with credits, background removal, tech-logo lookup, sound effects and music, plus a searchable registry of every engine component and theme feature.
+
+```bash
+python3 tools/tools.py search photo person     # -> images, cutout, CutoutPhoto, TapedPhoto, ImageCard, ...
+python3 tools/tools.py show cutout             # usage, example, output
+```
+
+A style lists the kits and tools it relies on in `styles/index.json`, but any style can use anything in the library. New tools and components go into the library, not into a style, so every later style gets them too. See [`tools/README.md`](tools/README.md).
+
 ## Icons and logos
 
-- **Tech logos** (React, Redis, Docker, PostgreSQL, …): `<TechIcon name="redis" />` draws the real logo from the local [Simple Icons](https://simpleicons.org) pack (3000+ logos, CC0, installed by setup, offline, no API). They keep their real shape and brand colour in every style (never restyled to the hand-drawn look). Find names with `python3 skills/video-scenes/scripts/icons.py <name>`.
+- **Tech logos** (React, Redis, Docker, PostgreSQL, …): `<TechIcon name="redis" />` draws the real logo from the local [Simple Icons](https://simpleicons.org) pack (3000+ logos, CC0, installed by setup, offline, no API). They keep their real shape and brand colour in every style (never restyled to the hand-drawn look). Find names with `python3 tools/icons/icons.py <name>`.
 - **Generic icons** (database, server, user, …): Lucide, inside `IconBadge`.
-- **Photos from free image libraries:** `python3 skills/video-scenes/scripts/images.py search <slug> "thomas edison portrait"` searches Wikimedia Commons, Openverse, The Met, Pixabay and Unsplash at once (free; only licences that allow commercial use), downloads candidates and makes a numbered contact sheet. `images.py pick <slug> <set> 3 --as edison.jpg` copies one into `assets/` and logs its credit in `assets/SOURCES.txt`. `images.py cutout <slug> edison.jpg` removes the background locally (IS-Net model on CPU, ~170 MB, downloaded once) for cut-out photos.
+- **Photos from free image libraries:** `python3 tools/images/images.py search <slug> "thomas edison portrait"` searches Wikimedia Commons, Openverse, The Met, Pixabay and Unsplash at once (free; only licences that allow commercial use), downloads candidates and makes a numbered contact sheet. `images.py pick <slug> <set> 3 --as edison.jpg` copies one into `assets/` and logs its credit in `assets/SOURCES.txt`. `images.py cutout <slug> edison.jpg` removes the background locally (IS-Net model on CPU, ~170 MB, downloaded once) for cut-out photos.
 - **Your own images and clip art:** put them in `projects/<slug>/assets/` and use `staticFile('name.png')`.
 
 Logos are trademarks of their owners: use them to refer to the product, not to imply endorsement.
@@ -153,8 +164,9 @@ reelkit/
     setup/                 SKILL.md + scripts/setup.py
     video-script/          SKILL.md + scripts/new_project.py, check_script.py
     video-voice/           SKILL.md + scripts/voice.py (+ tts.py, words.py run in the venv)
-    video-scenes/          SKILL.md + scripts/scaffold.py, dev.py (Studio), snapshot.py (frames),
-                           images.py (free photos, credits, cutouts), sound.py (music, effects)
+    video-scenes/          SKILL.md + scripts/scaffold.py, dev.py (Studio), snapshot.py (frames)
+  tools/                   tool library shared by every style: index.json (registry), tools.py (search),
+                           images/ (free photos, credits, cutouts), icons/ (logo lookup), sound/ (effects, music)
     video-render/          SKILL.md + scripts/render.py
   core/rk.py               shared: paths, config, project loading, `sync` code generation
   engine/                  the Remotion project shared by every video

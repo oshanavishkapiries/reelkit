@@ -10,6 +10,8 @@ import {At, cue, useT, Sfx} from '@rk/lib';
 import {CutoutPhoto, TapedPhoto, Montage, WordStack, TypeText, GhostWord, PenArrow, PenCircle, LineSweep, U} from '@rk/archive';
 ```
 
+**Tool library.** This style relies on the `lib` and `archive` kits and the `images`, `cutout`, `sfx` and `music` tools. Anything else in the library (`python3 tools/tools.py search <words>`) may be used too when it fits the look, for example `TechIcon` for a product a historic figure made.
+
 ## Canvas and colour
 - The engine draws the page (`"bg": {"kind": "archive"}`): light grey paper, a faded typed letter, faint handwriting, film grain, darker at the top and bottom. Each scene shows another part of the letter, and the page drifts slowly. Scenes draw nothing behind their content.
 - **Black and white only.** Photos turn greyscale automatically (`"photo": {"mono": true}`). Pass `color` to a photo only for one deliberate colour moment, at most once per video, for example a painting in the final montage.
@@ -34,7 +36,7 @@ import {CutoutPhoto, TapedPhoto, Montage, WordStack, TypeText, GhostWord, PenArr
 | `PenCircle` | circling the key verb or fact | thin pen oval with a flick |
 | `PenArrow` | linking a phrase to the photo | thin curved pen arrow |
 
-**Photos.** Find them with `python3 skills/video-scenes/scripts/images.py search <slug> "<person> portrait" --source wikimedia,openverse,met --orientation portrait`. Wikimedia is the best source for history. Pick 4-8 photos of the real person, across their life. For each hero shot, cut out the subject with `python3 skills/video-scenes/scripts/images.py cutout <slug> <file>` and use the `-cut.png` file in `CutoutPhoto`. **Look at every cutout:** a dark suit against a dark backdrop can come out half transparent. Prefer photos with a plain, lighter background for cutouts, and use `TapedPhoto` for the rest. Never put a different person in place of the subject. If the real person's photos are missing, ask the user.
+**Photos.** Find them with `python3 tools/images/images.py search <slug> "<person> portrait" --source wikimedia,openverse,met --orientation portrait`. Wikimedia is the best source for history. Pick 4-8 photos of the real person, across their life. For each hero shot, cut out the subject with `python3 tools/images/images.py cutout <slug> <file>` and use the `-cut.png` file in `CutoutPhoto`. **Look at every cutout:** a dark suit against a dark backdrop can come out half transparent. Prefer photos with a plain, lighter background for cutouts, and use `TapedPhoto` for the rest. Never put a different person in place of the subject. If the real person's photos are missing, ask the user.
 
 ## Layout patterns (see `reference/`)
 1. **Name card** (the first shot): `TypeText thin` name across the top, `CutoutPhoto` low in the frame (centre at about 66-72 % of `SA.h`). See 01.
@@ -58,7 +60,7 @@ Keep content in `SA`, centred on `CX`. One layout per sentence.
 - All timing comes from `cue()`. No fixed seconds except small offsets (±0.1-0.4 s).
 
 **Sound**
-- Music: `python3 skills/video-scenes/scripts/sound.py music <slug> --mood cinematic` (slow, minor, no drums), low. A rising `swell` comes automatically with each blur cut (it ends on the cut). Add `typing` under `TypeText`, `shutter` or `impact` (low volume) on montage cuts, and nothing on word stamps.
+- Music: `python3 tools/sound/sound.py music <slug> --mood cinematic` (slow, minor, no drums), low. A rising `swell` comes automatically with each blur cut (it ends on the cut). Add `typing` under `TypeText`, `shutter` or `impact` (low volume) on montage cuts, and nothing on word stamps.
 
 ## Don't
 - No colour accents, no bright UI cards, no tech logos, no emoji.

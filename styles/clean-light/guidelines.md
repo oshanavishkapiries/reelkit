@@ -10,6 +10,8 @@ import {At, cue, useT, Sfx} from '@rk/lib';
 import {KineticText, Bubble, Connector, Tile, ImageCard, Bullet, LocalGrid, BlurOut, U, overshoot} from '@rk/motion';
 ```
 
+**Tool library.** This style relies on the `lib` and `motion` kits and the `icons`, `images`, `sfx` and `music` tools. Anything else in the library (`python3 tools/tools.py search <words>`) may be used too when it fits the look, for example a `PenArrow` from the archive kit.
+
 ## Canvas and colour
 - Flat `#f2f2f2` page (`C.bg`): no gradient, no grain, no global grid. A faint square grid (`LocalGrid`) appears only *behind one hero object* (name tiles, the outro logo) and fades out at its edges.
 - Text and lines are charcoal (`C.text`, `C.sub`). There is **no accent colour**: colour comes only from real logos, screenshots and photos.

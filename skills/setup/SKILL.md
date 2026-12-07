@@ -27,7 +27,7 @@ Run scripts from there.
 | Node.js ≥ 18, npm | system | Not installed by the script. If missing, tell the user to install the LTS from nodejs.org. |
 | Remotion 4 + React | `engine/node_modules` | `npm install` |
 | roughjs (hand-drawn shapes) | `engine/node_modules` | same `npm install` |
-| Icon pack: Simple Icons | `engine/node_modules/simple-icons` | same `npm install`. 3000+ tech brand logos (CC0), used by `<TechIcon>`. Offline, no API. Search it with `skills/video-scenes/scripts/icons.py`. |
+| Icon pack: Simple Icons | `engine/node_modules/simple-icons` | same `npm install`. 3000+ tech brand logos (CC0), used by `<TechIcon>`. Offline, no API. Search it with `tools/icons/icons.py`. |
 | Browser | system Chrome, else Remotion's Chrome Headless Shell | Uses an existing Google Chrome or Chromium first. `--chrome <path>` forces one. |
 | Chrome system libraries (Linux) | apt | Checked with `ldd`. Installs via apt when it can, otherwise prints the command. |
 | Kokoro TTS (kokoro-onnx), faster-whisper | `.reelkit/venv` | Uses `uv` if present. Works on Pythons without ensurepip. |

@@ -48,6 +48,7 @@ The scripts print what to do next.
 
   Use your agent's question tool if it has one, otherwise ask in chat.
 - **Long-running commands** (setup, `dev.py`, `render.py`): start them as background processes if your agent supports that. Otherwise ask the user to run them in a separate terminal.
+- **Use the tool library before building anything by hand.** `python3 tools/tools.py search <words>` finds tools (photos, cut-outs, logos, sound, music) and components from every kit; all of them work in every style. Add new tools and components to the library (`tools/README.md`), not to one style.
 - **Scene code rules** are in `skills/video-scenes/SKILL.md` and `styles/<id>/guidelines.md`. In short:
   - time animations with `cue('spoken words')`
   - stay in the safe area, centred on `CX`
@@ -58,8 +59,8 @@ The scripts print what to do next.
 ## Map
 
 - `core/rk.py`: shared Python (paths, config, project loading, `sync` code generation)
-- `engine/`: the single Remotion project for all videos. `src/lib.tsx` = component library, `src/motion.tsx` = motion kit (kinetic text, logo bubbles, connectors, tiles, image cards, transitions). `src/archive.tsx` = archive kit (cut-out and taped photos, montages, word stacks, typewriter text, pen marks) for the archive-mono style; `src/archive-bg.tsx` = its old-letter background. `RK_PROJECT` selects the project. Tech logos come from the local Simple Icons pack: `<TechIcon>`, find names with `skills/video-scenes/scripts/icons.py`.
-- `skills/video-scenes/scripts/images.py`: free image search (Wikimedia, Openverse, The Met, Pixabay, Unsplash), pick with credits, background removal (`cutout`)
+- `engine/`: the single Remotion project for all videos. `src/lib.tsx` = component library, `src/motion.tsx` = motion kit (kinetic text, logo bubbles, connectors, tiles, image cards, transitions). `src/archive.tsx` = archive kit (cut-out and taped photos, montages, word stacks, typewriter text, pen marks) for the archive-mono style; `src/archive-bg.tsx` = its old-letter background. `RK_PROJECT` selects the project. Tech logos come from the local Simple Icons pack: `<TechIcon>`, find names with `tools/icons/icons.py`.
+- `tools/`: the **tool library**, shared by every style: `images/` (free photo search with credits, background removal), `icons/` (tech logo lookup), `sound/` (sound effects, music), and `index.json`, the registry of every tool, component kit and theme feature. Search it with `python3 tools/tools.py search <words>`; `tools.py check` verifies it.
 - `styles/`: `index.json` registry, plus `theme.json`, `guidelines.md` and optional `reference/` (example frames to look at) per style
 - `brands/`: optional outro logos
 - `README.md`: the human overview

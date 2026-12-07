@@ -10,14 +10,21 @@ generated background (pads, bass, plucks, soft drums); for a richer track put yo
 projects/<slug>/assets/music.mp3 (or .wav/.m4a/.ogg) and it is used instead.
 """
 import argparse
+import os
 import sys
 from pathlib import Path
 
-import numpy as np
-import soundfile as sf
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "core"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "core"))
 import rk  # noqa: E402
+
+try:
+    import numpy as np
+    import soundfile as sf
+except ImportError:  # system python without numpy/soundfile: re-run in the reelkit venv (setup installs both there)
+    _py = rk.venv_python()
+    if not _py.exists() or Path(sys.prefix).resolve() == (rk.STATE / "venv").resolve():
+        rk.die("numpy and soundfile are missing. Run the setup skill (python3 skills/setup/scripts/setup.py).")
+    os.execv(str(_py), [str(_py), str(Path(__file__).resolve()), *sys.argv[1:]])
 
 SR = 44100
 RNG = np.random.default_rng(7)

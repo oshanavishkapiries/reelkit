@@ -195,7 +195,7 @@ def main():
     ok = (nm / "roughjs").exists()
     line(OK if ok else NO, "roughjs (hand-drawn shapes)", "installed" if ok else "run setup without --check")
     cat = rk.icon_catalog()
-    line(OK if cat else NO, "simple-icons (tech logos, CC0)", f"{len(cat)} icons; search with skills/video-scenes/scripts/icons.py" if cat else "run setup without --check")
+    line(OK if cat else NO, "simple-icons (tech logos, CC0)", f"{len(cat)} icons; search with tools/icons/icons.py" if cat else "run setup without --check")
 
     # 3. Browser
     print("\n== 3/5 Browser for rendering")

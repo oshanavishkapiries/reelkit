@@ -232,7 +232,7 @@ def sound_config(s, d, pub, st=None):
     script.json "audio": {"music": {"file": "music.mp3", "volume": 0.16} | false,
                           "sfx": {"volume": 0.7, "scene": "swell" | null, "scene_lead": 0.78, "key": "pop" | null} | false}
     Music defaults to assets/music.(wav|mp3|m4a|ogg) when present. Effects need the library
-    (python3 skills/video-scenes/scripts/sound.py sfx); scene/key are the automatic effects.
+    (python3 tools/sound/sound.py sfx); scene/key are the automatic effects.
     scene_lead = seconds the scene sound starts before the cut (0.78 for "swell", which rises into the cut;
     about 0.12 for sounds that hit at their start, like "whoosh").
     """
@@ -334,7 +334,7 @@ def sync(slug, quiet=False, strict=False):
     if pub.exists():
         shutil.rmtree(pub)
     pub.mkdir(parents=True)
-    sfx_lib = STATE / "sfx"  # built by skills/video-scenes/scripts/sound.py sfx; project assets/sfx/ overrides
+    sfx_lib = STATE / "sfx"  # built by tools/sound/sound.py sfx; project assets/sfx/ overrides
     if sfx_lib.exists():
         shutil.copytree(sfx_lib, pub / "sfx")
     if (d / "assets").exists():

@@ -28,7 +28,9 @@ The user can change the answer later with the same command; re-check every scene
 3. Set it, and create stub scenes for any scene that has no file yet:
    `python3 skills/video-scenes/scripts/scaffold.py <slug> --style <id>`
 4. Read `styles/<id>/guidelines.md` and follow it for every scene you write. **If it has an Animation section, that motion is part of the style: reproduce it exactly** (timing, entrances, exits, rhythm), using the components it names. Don't swap in other effects.
-5. **Look at the reference frames.** If `styles/<id>/reference/` exists, read its `README.md` and open every image in it, including `reference/private/` if present (look at them as images, not just file names). They show what the style really looks like: shadow softness, spacing, type contrast, how empty the canvas is. Pick the reference frame closest to each scene's layout and match it. Reference frames are for the *look*; never copy their text, logos or pictures into the video. If you can't view images, rely on the guidelines and say so.
+5. **Open the tool library.** `scaffold.py` prints the kits and tools the style relies on (`styles/index.json` `"kits"`, `"tools"`). Every tool and component in the library works in every style, so when a scene needs something (a photo, a cut-out, a logo, a sound, a photo montage, a pen arrow, …), search for it before building it by hand:
+   `python3 tools/tools.py search <words>` (for example `search photo person`, `search arrow`, `search transition`), then `python3 tools/tools.py show <id>` for usage. The library is `tools/` (see `tools/README.md`).
+6. **Look at the reference frames.** If `styles/<id>/reference/` exists, read its `README.md` and open every image in it, including `reference/private/` if present (look at them as images, not just file names). They show what the style really looks like: shadow softness, spacing, type contrast, how empty the canvas is. Pick the reference frame closest to each scene's layout and match it. Reference frames are for the *look*; never copy their text, logos or pictures into the video. If you can't view images, rely on the guidelines and say so.
 
 You can switch styles at any time with the same command. Scenes that only use the semantic colours (`C.*`) and the library components restyle automatically.
 
@@ -53,8 +55,8 @@ Context to read first:
 - `voice/word_timings.txt` (if it exists)
 - `projects/<slug>/brief.json`
 - the style guidelines
-- `engine/src/lib.tsx` (the component library)
-- the technologies the script mentions: look each one up with `icons.py` (see Icons)
+- `engine/src/lib.tsx` (the base components), plus the kits the style uses (`tools/tools.py list --kit <kit>`)
+- the technologies the script mentions: look each one up with `tools/icons/icons.py` (see Icons)
 
 ```tsx
 import React from 'react';
@@ -94,12 +96,14 @@ export const S2: React.FC = () => {
 - Use only `C.text`, `C.sub`, `C.muted`, `C.dim`, `C.accent`, `C.onAccent`, `C.surface`, `C.line` and `C.bg`. Never raw hex, so that styles keep working.
 - `Title` and `<Text display>` use the display font (explanations). `Chip` and plain `<Text>` use the UI font (technical).
 
+**Kits** (all listed in the tool library; any style may mix them, the style's guidelines say which ones carry its look):
+
 **Motion kit** (`@rk/motion`): ready-made animation behaviour, available in every style and required by styles that name it (Clean Light).
 - `KineticText`: the sentence builds word by word on the voice's word timings; `*bold*` key words; `out` to leave; `swoosh="word"` pen-flick underline.
 - `Bubble` (logo bubble, `dark` hub), `Connector` (line that draws, optional elbow), `Tile`, `ImageCard` (screenshot or photo with push-in), `Bullet`, `LocalGrid`, `BlurOut` (transition wrapper), `overshoot()` and `U` (size scale; kit sizes are px at 1080 wide).
 - Read `engine/src/motion.tsx` for props. Objects take `at` (a `cue()`), so they arrive on the words that name them.
 
-**Archive kit** (`@rk/archive`): the vintage documentary look, required by Archive Mono.
+**Archive kit** (`@rk/archive`): the vintage documentary look, required by Archive Mono and usable anywhere (a `TapedPhoto` or `PenArrow` works in a clean-light video too).
 - `CutoutPhoto` (background-removed subject standing in a grey rect or circle frame, head breaking out above it), `TapedPhoto` (taped corners, optional handwritten `sign`), `Montage` (hard cuts between photos on cues, text over them as children).
 - `WordStack` (a few spoken words stacked in very different sizes: `"[small box] / *bold* / at **huge**"`, `_cond_`), `TypeText` (typewriter with cursor), `GhostWord` (giant faded word behind), `PenCircle`, `PenArrow`, `LineSweep`.
 - Read `engine/src/archive.tsx` for props. Every object takes `at` (a `cue()`) and most take `out` (blurs away).
@@ -113,7 +117,7 @@ export const S2: React.FC = () => {
 
 **Icons**
 - **Technologies and brands (React, Redis, Docker, PostgreSQL, …): use `<TechIcon>`**, never a text chip or a hand-made shape. It draws the real logo from the local Simple Icons pack (3000+ logos, installed by setup, works offline, no API).
-  1. Find the exact name first: `python3 skills/video-scenes/scripts/icons.py redis postgres "node.js"`. It prints the slug (`nodedotjs`), the title and the brand colour. `--exact` exits with 1 if a name has no icon.
+  1. Find the exact name first: `python3 tools/icons/icons.py redis postgres "node.js"`. It prints the slug (`nodedotjs`), the title and the brand colour. `--exact` exits with 1 if a name has no icon.
   2. Use it: `<TechIcon name="redis" label="Redis" size={170} />`. `name` is the slug or the title.
   3. **Logos keep their real shape and brand colour in every style. Never restyle, recolour or "sketch" them.** Props: `size` (px, default 140), `label` (caption under the logo). Very dark logos (Next.js, GitHub, …) get a light plate behind them on a dark canvas, so they stay visible with their colour unchanged. `color` and `look="sketch"` exist but are not for normal use.
   4. If a technology has no icon, fall back to a Lucide icon in an `IconBadge`, or a `Chip` with its name. Don't invent logos.
@@ -125,9 +129,9 @@ export const S2: React.FC = () => {
 Every video gets sound design, because silence under a voice-over feels flat. The engine mixes it with the voice-over; you only choose and place it.
 
 - **Music.** Pick a mood that fits the brief and the style (`calm` explainers, `upbeat` product/social, `tech` developer topics, `cinematic` big-statement stories):
-  `python3 skills/video-scenes/scripts/sound.py music <slug> --mood tech`
+  `python3 tools/sound/sound.py music <slug> --mood tech`
   This writes `projects/<slug>/assets/music.wav`, a seamless loop that fades in and out, loops for the whole video and **ducks automatically under the voice-over**. Level: `"audio": {"music": {"volume": 0.16}}` in `script.json` (0.10-0.22 works; the voice must stay clear). It is simple generated music. If the user has a track, or you find one, put it at `assets/music.mp3` instead (same rules as web images: free licence only, log it in `assets/SOURCES.txt`, tell the user). `"audio": {"music": false}` turns music off.
-- **Effects library.** Build it once per machine: `python3 skills/video-scenes/scripts/sound.py sfx` (`--list` shows the names): `click`, `tap`, `pop`, `whoosh`, `swipe`, `swell`, `ding`, `success`, `error`, `typing`, `shutter`, `toggle`, `notify`, `impact`. To add your own, put `assets/sfx/<name>.wav` in the project; it overrides the library.
+- **Effects library.** Build it once per machine: `python3 tools/sound/sound.py sfx` (`--list` shows the names): `click`, `tap`, `pop`, `whoosh`, `swipe`, `swell`, `ding`, `success`, `error`, `typing`, `shutter`, `toggle`, `notify`, `impact`. To add your own, put `assets/sfx/<name>.wav` in the project; it overrides the library.
 - **Automatic effects.** A `swell` (an airy reverse rise) plays into every scene change, timed so it ends on the cut, and a `pop` on every key phrase (styles may turn the pop off). Change or turn them off with `"audio": {"sfx": {"scene": "whoosh", "key": null, "volume": 0.7}}`, or `"sfx": false` for no effects at all. `"scene_lead"` sets how many seconds before the cut the scene sound starts (0.78 for `swell`, 0.12 for sounds that hit at their start, which is the default for any other sound).
 - **Effects in scenes.** Add one wherever something happens on screen that would make a sound in real life, timed to the voice like any animation: `<Sfx name="click" at={cue('press the button')} />`.
   - button press / tap / toggle: `click`, `tap`, `toggle`
@@ -152,7 +156,7 @@ Every video gets sound design, because silence under a voice-over feels flat. Th
 **Images and pictures** (screenshots, product shots, photos)
 Use real images when a scene is about something people need to *see*: a product or website UI, a person, a place, an object. Don't use them for concepts a diagram or icon explains better, and never for technology logos (`<TechIcon>`).
 1. **Look in this order:** the user's `assets/` and the brand folder, then the web, then ask the user.
-2. **Photos, people, places, objects: use the image script first.** `python3 skills/video-scenes/scripts/images.py search <slug> "thomas edison portrait" [--orientation portrait]` searches Wikimedia Commons, Openverse, The Met, Pixabay and Unsplash (free, keys built in), keeps only licences that allow commercial use, downloads candidates and writes a numbered `sheet.jpg`. Look at the sheet, then `images.py pick <slug> <set> <number> --as edison.jpg` copies the image into `assets/` and logs its credit in `assets/SOURCES.txt` (step 5 is then done). `--source wikimedia,met` narrows the search (best for history); `images.py sources` lists them.
+2. **Photos, people, places, objects: use the image script first.** `python3 tools/images/images.py search <slug> "thomas edison portrait" [--orientation portrait]` searches Wikimedia Commons, Openverse, The Met, Pixabay and Unsplash (free, keys built in), keeps only licences that allow commercial use, downloads candidates and writes a numbered `sheet.jpg`. Look at the sheet, then `images.py pick <slug> <set> <number> --as edison.jpg` copies the image into `assets/` and logs its credit in `assets/SOURCES.txt` (step 5 is then done). `--source wikimedia,met` narrows the search (best for history); `images.py sources` lists them.
    To cut a person out of a photo (for `CutoutPhoto`): `images.py cutout <slug> <file in assets>` writes `<name>-cut.png` (local background-removal model, CPU, downloads ~170 MB once). Look at the result: dark clothes on a dark backdrop can come out half transparent.
    **Search the web when needed.** Use your agent's web tools (WebSearch, Firecrawl search or scrape, or the browser). Prefer, in order: the product's own website or press kit, official screenshots, then free-licence sources (Wikimedia Commons, Unsplash, Pexels, Pixabay). To get a website screenshot, scrape the page with a screenshot format or capture it in the browser.
 3. **Only keep a good one:** sharp (at least about 800 px on the long side), matches the topic, no watermark, no third-party logo, nothing that could mislead (an unrelated person or product). Reject low-quality or unclear matches instead of settling.
@@ -196,6 +200,6 @@ When done, give the user a short summary of what you checked and fixed, then ask
 - Apply the user's feedback to the scene files. Studio reloads.
 - **Script text changes:** edit `script.json`, then re-record with the **video-voice** skill.
 - **Restyle:** `scaffold.py <slug> --style <id>`.
-- **A new style:** copy `styles/<id>/`, edit `theme.json` and `guidelines.md`, and add the entry to `styles/index.json`. Add `reference/` with 6-10 example frames (about 540 px wide, JPG) and a `README.md` saying what to copy from each. Use frames from your own scenes; put frames from other people's videos in `reference/private/` (gitignored).
+- **A new style:** copy `styles/<id>/`, edit `theme.json` and `guidelines.md`, and add the entry to `styles/index.json` with the `"kits"` and `"tools"` it relies on. Build it from the tool library first (`python3 tools/tools.py list`); add new tools or components to the library (not to the style folder) so later styles can use them, and run `python3 tools/tools.py check`. Add `reference/` with 6-10 example frames (about 540 px wide, JPG) and a `README.md` saying what to copy from each. Use frames from your own scenes; put frames from other people's videos in `reference/private/` (gitignored).
 
 When the user is happy, stop Studio and go to the **video-render** skill.

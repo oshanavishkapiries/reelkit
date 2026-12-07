@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Search the tech logo pack (Simple Icons, installed by setup) for the name to use in <TechIcon name="...">.
 
-  python3 skills/video-scenes/scripts/icons.py redis postgres "node.js"     look up one or more names
-  python3 skills/video-scenes/scripts/icons.py --exact redis docker         exit 1 if a name has no icon
+  python3 tools/icons/icons.py redis postgres "node.js"     look up one or more names
+  python3 tools/icons/icons.py --exact redis docker         exit 1 if a name has no icon
 
 Prints:  slug   title   #brand-colour. Pass the slug (or the title) to <TechIcon name=...>.
 Matches slug, title and known aliases, best match first. Offline: it reads engine/node_modules/simple-icons.
@@ -12,7 +12,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "core"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "core"))
 import rk  # noqa: E402
 
 

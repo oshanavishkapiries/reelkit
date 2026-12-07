@@ -64,6 +64,10 @@ def main():
     extra = [p.name for p in rk.scene_files(d) if int(p.stem[1:]) > len(s["scenes"])]
     if extra:
         rk.say(f"WARNING: {', '.join(extra)} have no script scene and are ignored; delete them if they are leftovers")
+    ent = next(x for x in idx["styles"] if x["id"] == s["style"])
+    if ent.get("kits") or ent.get("tools"):
+        rk.say(f"TOOLS: {s['style']} uses kits {', '.join(ent.get('kits', []))} and tools {', '.join(ent.get('tools', []))}. "
+               "Details: python3 tools/tools.py show <id>; find more: python3 tools/tools.py search <words>")
     ref = rk.STYLES / s["style"] / "reference"
     imgs = sorted(p for p in ref.rglob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")) if ref.exists() else []
     if imgs:

@@ -1,5 +1,5 @@
 {
- "_doc": "Style registry read by /reelkit:video-scenes. Add a style: create styles/<id>/theme.json + guidelines.md, then add an entry here.",
+ "_doc": "Style registry read by /reelkit:video-scenes. Add a style: create styles/<id>/theme.json + guidelines.md, then add an entry here. \"kits\" and \"tools\" name what the style relies on from the tool library (tools/index.json, search with python3 tools/tools.py search <words>); any style may use any tool or kit.",
  "default": "clean-light",
  "styles": [
   {
@@ -12,6 +12,16 @@
     "AI/tool roundups",
     "SaaS demos",
     "social reels"
+   ],
+   "kits": [
+    "lib",
+    "motion"
+   ],
+   "tools": [
+    "icons",
+    "images",
+    "sfx",
+    "music"
    ]
   },
   {
@@ -24,6 +34,16 @@
     "famous people and quotes",
     "motivational stories",
     "\"how it started\" stories"
+   ],
+   "kits": [
+    "lib",
+    "archive"
+   ],
+   "tools": [
+    "images",
+    "cutout",
+    "sfx",
+    "music"
    ]
   }
  ]

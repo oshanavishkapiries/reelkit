@@ -47,7 +47,7 @@ export const cue = (phrase: string, after = 0, offset = 0): number => {
 
 // A sound effect at absolute time `at` (seconds). Use in scenes, timed to the voice:
 //   <Sfx name="click" at={cue('press the button')} />
-// Names: python3 skills/video-scenes/scripts/sound.py sfx --list (or your own assets/sfx/<name>.wav).
+// Names: python3 tools/sound/sound.py sfx --list (or your own assets/sfx/<name>.wav).
 export const Sfx: React.FC<{name: string; at: number; volume?: number}> = ({name, at, volume = 1}) => {
   if (!SOUND.sfx) return null;
   return (
@@ -474,7 +474,7 @@ export const Underline: React.FC<{t: number; a: number; w: number; color?: strin
 type BrandIcon = {title: string; slug: string; path: string; hex: string};
 const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 let ICONS: Map<string, BrandIcon> | null = null;
-// finds an icon by slug ("nodedotjs") or by title ("Node.js"); look names up with skills/video-scenes/scripts/icons.py
+// finds an icon by slug ("nodedotjs") or by title ("Node.js"); look names up with tools/icons/icons.py
 export const brandIcon = (name: string): BrandIcon => {
   if (!ICONS) {
     ICONS = new Map();
@@ -482,7 +482,7 @@ export const brandIcon = (name: string): BrandIcon => {
     for (const v of Object.values(SI) as any[]) if (v && v.slug && v.path && !ICONS.has(normName(v.title))) ICONS.set(normName(v.title), v);
   }
   const ic = ICONS.get(normName(name));
-  if (!ic) throw new Error(`no tech icon "${name}". Search: python3 skills/video-scenes/scripts/icons.py ${name}`);
+  if (!ic) throw new Error(`no tech icon "${name}". Search: python3 tools/icons/icons.py ${name}`);
   return ic;
 };
 const luminance = (hex: string) => {
@@ -491,7 +491,7 @@ const luminance = (hex: string) => {
 };
 
 // A tech brand logo, drawn exactly as the brand made it: original shape, original colour, never restyled to the hand-drawn look.
-// `name` = Simple Icons slug or title ("redis", "PostgreSQL", "Node.js"); look names up with skills/video-scenes/scripts/icons.py.
+// `name` = Simple Icons slug or title ("redis", "PostgreSQL", "Node.js"); look names up with tools/icons/icons.py.
 // Very dark logos (Next.js, GitHub, ...) would vanish on a dark canvas, so they get a light plate behind them; their colour is unchanged.
 // color: override the logo colour (rarely wanted). look='sketch': opt-in hand-drawn hatch version.
 // label: caption under the logo. Logos are trademarks of their owners: use them to refer to the product, not to imply endorsement.
