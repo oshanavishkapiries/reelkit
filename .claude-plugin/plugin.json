@@ -1,6 +1,6 @@
 {
   "name": "reelkit",
   "version": "2.0.0",
-  "description": "Script in, explainer video out: AI voice-over, word-level timing and Remotion motion graphics, all running locally. Skills: setup, video-script, video-voice, video-scenes, video-render.",
+  "description": "Script in, explainer video out: AI voice-over, word-level timing and Remotion motion graphics, all running locally. Skills: setup, video-script, video-voice, video-scenes, video-render, style-create.",
   "keywords": ["video", "remotion", "reels", "tiktok", "shorts", "tts", "explainer"]
 }

@@ -21,10 +21,13 @@ When the user asks for one of these steps, **read that step's `SKILL.md` first a
 | 3. voice | `skills/video-voice/SKILL.md` | `/reelkit:video-voice` | script approved or changed, other voice/speed |
 | 4. scenes | `skills/video-scenes/SKILL.md` | `/reelkit:video-scenes` | build or change scenes, change style, preview |
 | 5. render | `skills/video-render/SKILL.md` | `/reelkit:video-render` | video approved, export, final file |
+| new style | `skills/style-create/SKILL.md` | `/reelkit:style-create` | "add a new style", "copy the look of this video", new template |
 
 ```
 setup ─► video-script ─► video-voice ─► video-scenes (live preview, iterate) ─► video-render
 ```
+
+Adding a style is separate from making a video: follow `skills/style-create/SKILL.md` (reference analysis, tool library, theme, guidelines, demo, review, registration).
 
 Run every script from the repository root, for example:
 `python3 skills/video-voice/scripts/voice.py <slug>`

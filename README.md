@@ -115,7 +115,7 @@ reelkit ships two styles:
 
 Scenes only use semantic colours (`C.text`, `C.accent`, `C.surface`, …) and the shared components, so scenes keep working if you add another style later.
 
-**Add a style.** Copy `styles/clean-light/`, then edit:
+**Add a style.** Ask your agent to run `/reelkit:style-create` (or read `skills/style-create/SKILL.md`) with a reference video, screenshots or a description. It analyses the reference, reuses the tool library, builds what is missing, writes the style and reviews a demo. By hand: copy `styles/clean-light/`, then edit:
 - `theme.json`: colours, Google Fonts, background kind (`plain`, `grain`, `paper`, `gradient`), key-phrase look (`none`, `scribble`, `underline`, `highlight`, `glow`), scene transition, motion speed. The optional `rough` block turns on a hand-drawn look via [roughjs](https://roughjs.com) (`roughness`, `hachureGap`, …). Leave it out for clean CSS shapes.
 - `guidelines.md`: the design rules the agent follows when writing scenes
 - `reference/` (optional): example frames the agent looks at before writing scenes
