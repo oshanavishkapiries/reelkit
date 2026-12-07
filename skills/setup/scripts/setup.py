@@ -12,6 +12,7 @@ Steps:
   3. Browser: use the system Google Chrome / Chromium if there is one, else let Remotion
      download its own Chrome Headless Shell
   4. Voice: a Python venv in .reelkit/venv with kokoro-onnx (TTS) + faster-whisper (word timings)
+     + pillow (photo cutouts; the background-removal model downloads on first `images.py cutout`)
   5. Models: Kokoro v1.0 (~330 MB) and Whisper small.en (~480 MB) into .reelkit/models
 Writes .reelkit/config.json.
 """
@@ -29,7 +30,7 @@ import rk  # noqa: E402
 
 KOKORO = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 KOKORO_FILES = ["kokoro-v1.0.onnx", "voices-v1.0.bin"]
-PY_DEPS = ["kokoro-onnx>=0.4", "soundfile", "numpy", "faster-whisper>=1.0"]
+PY_DEPS = ["kokoro-onnx>=0.4", "soundfile", "numpy", "faster-whisper>=1.0", "pillow"]  # pillow: photo cutouts (images.py cutout)
 WHISPER = "small.en"
 OK, NO, WARN = "ok  ", "MISS", "warn"
 
@@ -230,7 +231,7 @@ def main():
         print("\n== 4/5 Voice tools (.reelkit/venv)")
         if not a.check:
             make_venv(py)
-            if run([str(py), "-c", "import kokoro_onnx, faster_whisper, soundfile"], capture_output=True).returncode:
+            if run([str(py), "-c", "import kokoro_onnx, faster_whisper, soundfile, PIL"], capture_output=True).returncode:
                 if shutil.which("uv"):
                     r = run(["uv", "pip", "install", "-q", "--python", str(py), *PY_DEPS])
                 else:
@@ -238,8 +239,8 @@ def main():
                     r = run([str(py), "-m", "pip", "install", "-q", *PY_DEPS])
                 if r.returncode:
                     rk.die("pip install failed (see output above)")
-        ok = py.exists() and not subprocess.run([str(py), "-c", "import kokoro_onnx, faster_whisper, soundfile"], capture_output=True).returncode
-        line(OK if ok else NO, "kokoro-onnx + faster-whisper", str(py) if ok else "not installed")
+        ok = py.exists() and not subprocess.run([str(py), "-c", "import kokoro_onnx, faster_whisper, soundfile, PIL"], capture_output=True).returncode
+        line(OK if ok else NO, "kokoro-onnx + faster-whisper + pillow", str(py) if ok else "not installed")
 
         print("\n== 5/5 Voice models (.reelkit/models)")
         models.mkdir(parents=True, exist_ok=True)

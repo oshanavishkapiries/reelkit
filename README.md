@@ -106,11 +106,12 @@ Without any AI at all, the scripts work by hand. Each one has `--help`, and the 
 
 ## Style
 
-reelkit ships one style, **`clean-light`**: bright, premium product-explainer motion.
+reelkit ships two styles:
 
 | Style | Look |
 |---|---|
 | `clean-light` (default) | flat light-grey page, real logos in white bubbles and tiles on soft shadows, hubs with drawn connectors, screenshot cards, and the whole voice-over as word-by-word kinetic text with bold key words (built with the `@rk/motion` kit) |
+| `archive-mono` | vintage documentary reel for history and biography: black-and-white photos on a faded typed-letter page, the subject cut out and breaking out of a grey frame, taped photos and fast montages, a few spoken words stacked in very different sizes, typewriter lines, pen circles and arrows, blur cuts (built with the `@rk/archive` kit) |
 
 Scenes only use semantic colours (`C.text`, `C.accent`, `C.surface`, …) and the shared components, so scenes keep working if you add another style later.
 
@@ -125,6 +126,7 @@ Then register it in `styles/index.json`.
 
 - **Tech logos** (React, Redis, Docker, PostgreSQL, …): `<TechIcon name="redis" />` draws the real logo from the local [Simple Icons](https://simpleicons.org) pack (3000+ logos, CC0, installed by setup, offline, no API). They keep their real shape and brand colour in every style (never restyled to the hand-drawn look). Find names with `python3 skills/video-scenes/scripts/icons.py <name>`.
 - **Generic icons** (database, server, user, …): Lucide, inside `IconBadge`.
+- **Photos from free image libraries:** `python3 skills/video-scenes/scripts/images.py search <slug> "thomas edison portrait"` searches Wikimedia Commons, Openverse, The Met, Pixabay and Unsplash at once (free; only licences that allow commercial use), downloads candidates and makes a numbered contact sheet. `images.py pick <slug> <set> 3 --as edison.jpg` copies one into `assets/` and logs its credit in `assets/SOURCES.txt`. `images.py cutout <slug> edison.jpg` removes the background locally (IS-Net model on CPU, ~170 MB, downloaded once) for cut-out photos.
 - **Your own images and clip art:** put them in `projects/<slug>/assets/` and use `staticFile('name.png')`.
 
 Logos are trademarks of their owners: use them to refer to the product, not to imply endorsement.
@@ -151,7 +153,8 @@ reelkit/
     setup/                 SKILL.md + scripts/setup.py
     video-script/          SKILL.md + scripts/new_project.py, check_script.py
     video-voice/           SKILL.md + scripts/voice.py (+ tts.py, words.py run in the venv)
-    video-scenes/          SKILL.md + scripts/scaffold.py, dev.py (Studio), snapshot.py (frames)
+    video-scenes/          SKILL.md + scripts/scaffold.py, dev.py (Studio), snapshot.py (frames),
+                           images.py (free photos, credits, cutouts), sound.py (music, effects)
     video-render/          SKILL.md + scripts/render.py
   core/rk.py               shared: paths, config, project loading, `sync` code generation
   engine/                  the Remotion project shared by every video
@@ -159,6 +162,8 @@ reelkit/
                            Arrow, Circled, Underline (hand-drawn annotations),
                            TechIcon (tech brand logos from the Simple Icons pack)
                            + timing helpers: cue('spoken words'), ease, pop, win
+    src/motion.tsx         motion kit (clean-light): KineticText, Bubble, Connector, Tile, ImageCard, …
+    src/archive.tsx        archive kit (archive-mono): CutoutPhoto, TapedPhoto, Montage, WordStack, TypeText, …
     src/theme.ts           colours, fonts, size, safe area (from the style, platform and voice)
     src/Main.tsx           background, voice-over, scene windows, key phrases, logo outro
     platforms.json         platform sizes, safe areas, length caps

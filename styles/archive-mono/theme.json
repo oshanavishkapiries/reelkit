@@ -1,0 +1,83 @@
+{
+ "id": "archive-mono",
+ "colors": {
+  "bg": "#d4d4d4",
+  "text": "#3b3b3b",
+  "sub": "#4f4f4f",
+  "muted": "#8e8e8e",
+  "dim": "#b4b4b4",
+  "accent": "#2a2a2a",
+  "onAccent": "#f0f0f0",
+  "surface": "#e4e4e4",
+  "line": "#5a5a5a"
+ },
+ "fonts": {
+  "display": {
+   "family": "Open Sans",
+   "weights": [
+    "300",
+    "400",
+    "700",
+    "800"
+   ],
+   "scale": 1.0
+  },
+  "ui": {
+   "family": "Oswald",
+   "weights": [
+    "500",
+    "700"
+   ],
+   "scale": 1.0
+  }
+ },
+ "bg": {
+  "kind": "archive",
+  "mid": "#d6d6d6",
+  "top": "#9a9a9a",
+  "bottom": "#8c8c8c",
+  "ink": "#2e2e2e",
+  "text": 0.2,
+  "hand": 0.12,
+  "grain": 0.22,
+  "drift": 1
+ },
+ "photo": {
+  "mono": true,
+  "contrast": 1.08,
+  "frameTop": "#585858",
+  "frameBottom": "#aaaaaa"
+ },
+ "title": {
+  "uppercase": false,
+  "glow": false,
+  "weight": 800
+ },
+ "keywords": {
+  "kind": "none",
+  "y": 0.62,
+  "size": 72,
+  "hold": 2.2
+ },
+ "transition": {
+  "kind": "blur"
+ },
+ "card": {
+  "shadow": "0 30px 50px -14px rgba(0,0,0,0.45), 0 8px 16px rgba(0,0,0,0.18)",
+  "shadowBig": "0 50px 80px -20px rgba(0,0,0,0.55), 0 16px 30px rgba(0,0,0,0.25)"
+ },
+ "db": {
+  "edge": "#9a9a9a",
+  "mid": "#c4c4c4",
+  "top": "#e0e0e0",
+  "stroke": "#3b3b3b"
+ },
+ "motion": {
+  "speed": 0.9
+ },
+ "logo_width": 560,
+ "sfx": {
+  "scene": "whoosh",
+  "key": null
+ }
+}

@@ -5,6 +5,7 @@ import {At, Bg, Sfx, ease, pop, useT, win} from './lib';
 import {WORDS} from '@gen/words';
 import {KEYS} from '@gen/keys';
 import {ArcWipe, SoftWipe} from './motion';
+import {LineSweep} from './archive';
 import {KeyWords} from './KeyWords';
 import {SCENES} from '@gen/scenes';
 
@@ -53,6 +54,7 @@ const AutoSfx: React.FC = () => {
 export const Main: React.FC<{showSafe?: boolean}> = ({showSafe}) => {
   const t = useT();
   const end = HAS_LOGO ? LOGO_AT : TOTAL + 1;
+  const blurCut = STYLE.transition?.kind === 'blur'; // archive look: scenes blur out and in, a thin line sweeps the cut
   return (
     <AbsoluteFill style={{fontFamily: FONT}}>
       <Bg />
@@ -64,12 +66,14 @@ export const Main: React.FC<{showSafe?: boolean}> = ({showSafe}) => {
         const a = SCENE_STARTS[i];
         const b = Math.min(i + 1 < SCENE_STARTS.length ? SCENE_STARTS[i + 1] : TOTAL + 1, end);
         if (t < a - 0.05 || t > b + 0.05) return null;
+        const bl = blurCut ? Math.max(ease(t, b - 0.42, 0.42), i > 0 ? 1 - ease(t, a - 0.05, 0.35) : 0) : 0;
         return (
-          <AbsoluteFill key={i} style={{opacity: win(t, a, b, 0.3)}}>
+          <AbsoluteFill key={i} style={{opacity: win(t, a, b, 0.3), filter: bl > 0.01 ? `blur(${bl * 26 * Math.min(W, H) / 1080}px)` : undefined}}>
             <S />
           </AbsoluteFill>
         );
       })}
+      {blurCut && SCENE_STARTS.slice(1).map((a, i) => <LineSweep key={`l${i}`} at={a - 0.4} />)}
       {STYLE.transition?.kind === 'wipe' && SCENE_STARTS.slice(1).map((a, i) => <SoftWipe key={i} at={a - 0.55} dur={1.1} />)}
       <KeyWords />
       <Outro />

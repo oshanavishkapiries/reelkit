@@ -58,7 +58,8 @@ The scripts print what to do next.
 ## Map
 
 - `core/rk.py`: shared Python (paths, config, project loading, `sync` code generation)
-- `engine/`: the single Remotion project for all videos. `src/lib.tsx` = component library, `src/motion.tsx` = motion kit (kinetic text, logo bubbles, connectors, tiles, image cards, transitions). `RK_PROJECT` selects the project. Tech logos come from the local Simple Icons pack: `<TechIcon>`, find names with `skills/video-scenes/scripts/icons.py`.
+- `engine/`: the single Remotion project for all videos. `src/lib.tsx` = component library, `src/motion.tsx` = motion kit (kinetic text, logo bubbles, connectors, tiles, image cards, transitions). `src/archive.tsx` = archive kit (cut-out and taped photos, montages, word stacks, typewriter text, pen marks) for the archive-mono style; `src/archive-bg.tsx` = its old-letter background. `RK_PROJECT` selects the project. Tech logos come from the local Simple Icons pack: `<TechIcon>`, find names with `skills/video-scenes/scripts/icons.py`.
+- `skills/video-scenes/scripts/images.py`: free image search (Wikimedia, Openverse, The Met, Pixabay, Unsplash), pick with credits, background removal (`cutout`)
 - `styles/`: `index.json` registry, plus `theme.json`, `guidelines.md` and optional `reference/` (example frames to look at) per style
 - `brands/`: optional outro logos
 - `README.md`: the human overview

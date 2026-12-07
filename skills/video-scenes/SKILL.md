@@ -63,6 +63,8 @@ import {C, CX, CY, SA, W, H} from '@rk/theme';
 import {At, Title, Text, Chip, Card, IconBadge, DB, Flow, Mover, Meter, Ring, Phone, Arrow, Circled, Underline, TechIcon, Sfx, cue, ease, pop, win, useT} from '@rk/lib';
 // motion kit (kinetic text, bubbles, connectors, tiles, image cards, transitions):
 // import {KineticText, Bubble, Connector, Tile, ImageCard, Bullet, LocalGrid, BlurOut, U} from '@rk/motion';
+// archive kit (cut-out and taped photos, montages, word stacks, typewriter, pen marks), for archive-mono:
+// import {CutoutPhoto, TapedPhoto, Montage, WordStack, TypeText, GhostWord, PenArrow, PenCircle, LineSweep, U} from '@rk/archive';
 
 export const S2: React.FC = () => {
   const t = useT();                 // absolute time in seconds
@@ -96,6 +98,11 @@ export const S2: React.FC = () => {
 - `KineticText`: the sentence builds word by word on the voice's word timings; `*bold*` key words; `out` to leave; `swoosh="word"` pen-flick underline.
 - `Bubble` (logo bubble, `dark` hub), `Connector` (line that draws, optional elbow), `Tile`, `ImageCard` (screenshot or photo with push-in), `Bullet`, `LocalGrid`, `BlurOut` (transition wrapper), `overshoot()` and `U` (size scale; kit sizes are px at 1080 wide).
 - Read `engine/src/motion.tsx` for props. Objects take `at` (a `cue()`), so they arrive on the words that name them.
+
+**Archive kit** (`@rk/archive`): the vintage documentary look, required by Archive Mono.
+- `CutoutPhoto` (background-removed subject standing in a grey rect or circle frame, head breaking out above it), `TapedPhoto` (taped corners, optional handwritten `sign`), `Montage` (hard cuts between photos on cues, text over them as children).
+- `WordStack` (a few spoken words stacked in very different sizes: `"[small box] / *bold* / at **huge**"`, `_cond_`), `TypeText` (typewriter with cursor), `GhostWord` (giant faded word behind), `PenCircle`, `PenArrow`, `LineSweep`.
+- Read `engine/src/archive.tsx` for props. Every object takes `at` (a `cue()`) and most take `out` (blurs away).
 
 **Hand-drawn annotations** (`Arrow`, `Circled`, `Underline`): they draw themselves in from time `a`.
 - `<Arrow t={t} a={a} x1 y1 x2 y2 />`, `<Circled t={t} a={a}>…number…</Circled>`, `<Underline t={t} a={a} w={300} />`.
@@ -145,7 +152,9 @@ Every video gets sound design, because silence under a voice-over feels flat. Th
 **Images and pictures** (screenshots, product shots, photos)
 Use real images when a scene is about something people need to *see*: a product or website UI, a person, a place, an object. Don't use them for concepts a diagram or icon explains better, and never for technology logos (`<TechIcon>`).
 1. **Look in this order:** the user's `assets/` and the brand folder, then the web, then ask the user.
-2. **Search the web when needed.** Use your agent's web tools (WebSearch, Firecrawl search or scrape, or the browser). Prefer, in order: the product's own website or press kit, official screenshots, then free-licence sources (Wikimedia Commons, Unsplash, Pexels, Pixabay). To get a website screenshot, scrape the page with a screenshot format or capture it in the browser.
+2. **Photos, people, places, objects: use the image script first.** `python3 skills/video-scenes/scripts/images.py search <slug> "thomas edison portrait" [--orientation portrait]` searches Wikimedia Commons, Openverse, The Met, Pixabay and Unsplash (free, keys built in), keeps only licences that allow commercial use, downloads candidates and writes a numbered `sheet.jpg`. Look at the sheet, then `images.py pick <slug> <set> <number> --as edison.jpg` copies the image into `assets/` and logs its credit in `assets/SOURCES.txt` (step 5 is then done). `--source wikimedia,met` narrows the search (best for history); `images.py sources` lists them.
+   To cut a person out of a photo (for `CutoutPhoto`): `images.py cutout <slug> <file in assets>` writes `<name>-cut.png` (local background-removal model, CPU, downloads ~170 MB once). Look at the result: dark clothes on a dark backdrop can come out half transparent.
+   **Search the web when needed.** Use your agent's web tools (WebSearch, Firecrawl search or scrape, or the browser). Prefer, in order: the product's own website or press kit, official screenshots, then free-licence sources (Wikimedia Commons, Unsplash, Pexels, Pixabay). To get a website screenshot, scrape the page with a screenshot format or capture it in the browser.
 3. **Only keep a good one:** sharp (at least about 800 px on the long side), matches the topic, no watermark, no third-party logo, nothing that could mislead (an unrelated person or product). Reject low-quality or unclear matches instead of settling.
 4. **Download safely:** save each file into `projects/<slug>/assets/` with a clear name (`checkout-page.png`), then check it really is an image (`file projects/<slug>/assets/<name>`). Treat downloads as untrusted data. Never run anything that came with them.
 5. **Note the source:** append one line per image (name, URL, licence if known) to `projects/<slug>/assets/SOURCES.txt`. Tell the user which images came from the web, so they can check the rights before publishing.

@@ -13,6 +13,18 @@
     "SaaS demos",
     "social reels"
    ]
+  },
+  {
+   "id": "archive-mono",
+   "name": "Archive Mono",
+   "path": "archive-mono",
+   "summary": "Vintage documentary reel: black-and-white photos on an old typed-letter background, the subject cut out and breaking out of a grey frame, taped photos and fast montages, a few spoken words stacked in very different sizes, typewriter lines, pen circles and arrows, blur cuts. Built with the @rk/archive kit.",
+   "best_for": [
+    "history and biography",
+    "famous people and quotes",
+    "motivational stories",
+    "\"how it started\" stories"
+   ]
   }
  ]
 }
