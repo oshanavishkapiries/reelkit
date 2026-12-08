@@ -19,10 +19,10 @@ import rk  # noqa: E402
 
 
 def stamp(d):
-    paths = [d / "script.json", *(d / "voice").glob("*.json"), *(d / "voice").glob("*.wav"), *(d / "scenes").glob("S*.tsx")]
+    paths = [d / "script.json", *(d / "voice").glob("*.json"), *(d / "voice").glob("*.wav"), *(d / "scenes").glob("S*.tsx"), *(d / "thumbnail").glob("*.tsx")]
     if (d / "assets").exists():
         paths += [p for p in (d / "assets").rglob("*") if p.is_file()]
-    # scene files are in the stamp only so that adding/removing one regenerates gen/scenes.ts
+    # scene and thumbnail files are in the stamp only so that adding/removing one regenerates gen/scenes.ts and gen/thumbcomp.ts
     return tuple(sorted((str(p), p.stat().st_mtime) if p.suffix != ".tsx" else (str(p), 0) for p in paths if p.exists()))
 
 

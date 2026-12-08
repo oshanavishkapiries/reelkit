@@ -28,7 +28,7 @@ reelkit is a set of **Claude Code skills** that make short explainer videos with
 - writes the script
 - records an AI voice-over
 - builds animated scenes in [Remotion](https://remotion.dev) while you watch them live
-- renders the final MP4 into the folder you choose
+- renders the final MP4 into the folder you choose, plus a thumbnail with the same size and style
 
 Everything runs locally:
 - the voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), via kokoro-onnx on CPU
@@ -60,7 +60,7 @@ No cloud GPU and no API keys.
 | `/reelkit:video-script` | Interviews you, creates `projects/<slug>/`, writes and checks the script. | platform, duration, aspect, goal, audience, tone, points, voice |
 | `/reelkit:video-voice` | Local TTS voice-over and word-level timings. | (voice, if you want to change it) |
 | `/reelkit:video-scenes` | Picks a style, writes `scenes/S<n>.tsx`, runs Remotion Studio with live reload, checks snapshots. | style (if not chosen), then your feedback |
-| `/reelkit:video-render` | Renders the final video and verifies its duration. | output folder, file name, quality, codec |
+| `/reelkit:video-render` | Designs a thumbnail (same aspect ratio and style as the video), renders the final video and verifies its duration. | output folder, file name, quality, codec |
 
 You can start `/reelkit:video-scenes` before recording the voice. Until a voice-over exists, the video runs on **draft timing**: estimated from the script text, and silent.
 
@@ -133,6 +133,15 @@ python3 tools/tools.py show cutout             # usage, example, output
 
 A style lists the kits and tools it relies on in `styles/index.json`, but any style can use anything in the library. New tools and components go into the library, not into a style, so every later style gets them too. See [`tools/README.md`](tools/README.md).
 
+## Thumbnails
+
+Every render also makes a thumbnail: one image with the video's exact size (9:16, 16:9, 4:5 or 1:1) and its style, saved next to the video as `<name>-thumbnail.png`.
+
+- **Automatic:** with no setup it is drawn from the video title in the style's fonts, colours and background.
+- **Set the content** in `script.json`: `"thumbnail": {"title": "...", "accent": ["words"], "kicker": "...", "subtitle": "...", "image": "shot.png", "icons": ["redis"]}`.
+- **Agent-designed:** `/reelkit:video-render` has the agent build `projects/<slug>/thumbnail/Thumbnail.tsx` from the thumbnail kit (`python3 skills/video-render/scripts/thumbnail.py <slug> --scaffold`), look at it with `--preview` and fix it, as it does for scenes.
+- Skip it with `render.py --no-thumbnail`. `--thumbnail-format jpg` makes a smaller file (YouTube requires under 2 MB).
+
 ## Icons and logos
 
 - **Tech logos** (React, Redis, Docker, PostgreSQL, …): `<TechIcon name="redis" />` draws the real logo from the local [Simple Icons](https://simpleicons.org) pack (3000+ logos, CC0, installed by setup, offline, no API). They keep their real shape and brand colour in every style (never restyled to the hand-drawn look). Find names with `python3 tools/icons/icons.py <name>`.
@@ -167,7 +176,7 @@ reelkit/
     video-scenes/          SKILL.md + scripts/scaffold.py, dev.py (Studio), snapshot.py (frames)
   tools/                   tool library shared by every style: index.json (registry), tools.py (search),
                            images/ (free photos, credits, cutouts), icons/ (logo lookup), sound/ (effects, music)
-    video-render/          SKILL.md + scripts/render.py
+    video-render/          SKILL.md + scripts/render.py, thumbnail.py
   core/rk.py               shared: paths, config, project loading, `sync` code generation
   engine/                  the Remotion project shared by every video
     src/lib.tsx            components: Title, Text, Chip, Card, IconBadge, DB, Flow, Mover, Meter, Ring, Phone,
@@ -175,6 +184,7 @@ reelkit/
                            TechIcon (tech brand logos from the Simple Icons pack)
                            + timing helpers: cue('spoken words'), ease, pop, win
     src/motion.tsx         motion kit (clean-light): KineticText, Bubble, Connector, Tile, ImageCard, …
+    src/thumbnail.tsx      thumbnail kit: ThumbTitle, ThumbImage, ThumbIcons, ThumbLogo, DefaultThumbnail
     src/archive.tsx        archive kit (archive-mono): CutoutPhoto, TapedPhoto, Montage, WordStack, TypeText, …
     src/theme.ts           colours, fonts, size, safe area (from the style, platform and voice)
     src/Main.tsx           background, voice-over, scene windows, key phrases, logo outro

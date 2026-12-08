@@ -261,6 +261,23 @@ def sound_config(s, d, pub, st=None):
     return {"music": music, "sfx": sfx}
 
 
+def thumbnail_config(s, d, pub, has_logo):
+    """The thumbnail's settings for the engine (build/gen/thumbnail.ts).
+
+    script.json "thumbnail" (all optional): {"title": text (default: the video title), "accent": [words shown as
+    highlighted chips], "kicker": small label above, "subtitle": line under the title, "image": file in assets/,
+    "icons": [tech logo names], "logo": false to hide the brand logo, "at": seconds of the video the clock is set to}.
+    """
+    t = s.get("thumbnail") or {}
+    image = t.get("image")
+    if image and not (pub / image).exists():
+        say(f"WARNING: thumbnail image {image!r} not found in assets/")
+        image = None
+    return {"title": t.get("title") or s.get("title") or "Untitled", "accent": list(t.get("accent", [])),
+            "kicker": t.get("kicker"), "subtitle": t.get("subtitle"), "image": image, "icons": list(t.get("icons", [])),
+            "logo": bool(has_logo) and t.get("logo", True) is not False, "at": float(t.get("at", 0))}
+
+
 def sync(slug, quiet=False, strict=False):
     """Write <project>/build/gen/*.ts and build/public/ from script.json, style, voice and brand.
 
@@ -366,6 +383,10 @@ def sync(slug, quiet=False, strict=False):
         + f"export const LOGO = {ts(bool(logo))};\n"
         + f"export const DRAFT = {ts(not real)};\n"
         + f"export const SOUND = {ts(audio)};\n",
+        # thumbnail: settings, and the component (the project's own thumbnail/Thumbnail.tsx, else the automatic one)
+        "thumbnail.ts": head + f"export const THUMB: any = {ts(thumbnail_config(s, d, pub, logo))};\n",
+        "thumbcomp.ts": head + ("export {Thumbnail} from '@project/thumbnail/Thumbnail';\n" if (d / "thumbnail" / "Thumbnail.tsx").exists()
+                                else "export {DefaultThumbnail as Thumbnail} from '@rk/thumbnail';\n"),
         "keys.ts": head + "export const KEYS: [number, string][] = [\n" + "".join(f"  [{t}, {ts(x)}],\n" for t, x in keys) + "];\n",
         "words.ts": head + "// [start, end, word]\nexport const WORDS: [number, number, string][] = "
         + ts([[w["start"], w["end"], w["word"]] for w in words]) + ";\n",

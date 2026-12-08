@@ -6,7 +6,7 @@ reelkit makes short explainer videos locally:
 1. Interview the user and write a script.
 2. Record an AI voice-over (Kokoro TTS) and word timings (faster-whisper).
 3. Build animated scenes in Remotion.
-4. Render the final video.
+4. Render the final video and its thumbnail (same size and style as the video).
 
 All work happens through Python/Node scripts in `skills/*/scripts/`. Each step's full instructions are in a `SKILL.md` file in the Agent Skills format.
 
@@ -20,7 +20,7 @@ When the user asks for one of these steps, **read that step's `SKILL.md` first a
 | 2. script | `skills/video-script/SKILL.md` | `/reelkit:video-script` | "make a video about X", new video, rewrite script |
 | 3. voice | `skills/video-voice/SKILL.md` | `/reelkit:video-voice` | script approved or changed, other voice/speed |
 | 4. scenes | `skills/video-scenes/SKILL.md` | `/reelkit:video-scenes` | build or change scenes, change style, preview |
-| 5. render | `skills/video-render/SKILL.md` | `/reelkit:video-render` | video approved, export, final file |
+| 5. render | `skills/video-render/SKILL.md` | `/reelkit:video-render` | video approved, export, final file, thumbnail |
 | new style | `skills/style-create/SKILL.md` | `/reelkit:style-create` | "add a new style", "copy the look of this video", new template |
 
 ```
@@ -39,6 +39,7 @@ The scripts print what to do next.
 - **Everything runs locally.** Don't add cloud GPUs, Colab or paid APIs unless the user asks.
 - **Never commit project output.** `projects/` (scripts, voice, scenes, builds, videos) and `.reelkit/` (venv, models, config) are gitignored. Keep it that way.
 - **The scenes step is preview only.** It runs Remotion Studio (`dev.py`) and may take single-frame PNG snapshots (`snapshot.py`) to check layout, but it never renders a video. Only the render step renders, and only once the user has approved the scenes.
+- **Every render makes a thumbnail.** `render.py` renders it automatically (same size and style as the video). Before rendering, design it with `skills/video-render/scripts/thumbnail.py <slug> --scaffold` / `--preview` and review it like scenes (`skills/video-render/SKILL.md`, step 2).
 - **Add sound to every video.** Background music (`sound.py music`) and sound effects (`<Sfx>`, plus the automatic scene swell and key pop) as described in `skills/video-scenes/SKILL.md`. Music and effects are generated locally; use only free-licence audio from the web and log its source.
 - **Review your own scenes before showing them.** After writing scenes, snapshot frames, look at them, fix misplacement, misalignment, overlaps and clipping, and look again (loop in `skills/video-scenes/SKILL.md`, section 4).
 - **Ask the user** at these points; don't guess:
@@ -62,7 +63,7 @@ The scripts print what to do next.
 ## Map
 
 - `core/rk.py`: shared Python (paths, config, project loading, `sync` code generation)
-- `engine/`: the single Remotion project for all videos. `src/lib.tsx` = component library, `src/motion.tsx` = motion kit (kinetic text, logo bubbles, connectors, tiles, image cards, transitions). `src/archive.tsx` = archive kit (cut-out and taped photos, montages, word stacks, typewriter text, pen marks) for the archive-mono style; `src/archive-bg.tsx` = its old-letter background. `RK_PROJECT` selects the project. Tech logos come from the local Simple Icons pack: `<TechIcon>`, find names with `tools/icons/icons.py`.
+- `engine/`: the single Remotion project for all videos (`Reel`, `ReelSafe` and the one-frame `Thumbnail` composition; `src/thumbnail.tsx` = thumbnail kit). `src/lib.tsx` = component library, `src/motion.tsx` = motion kit (kinetic text, logo bubbles, connectors, tiles, image cards, transitions). `src/archive.tsx` = archive kit (cut-out and taped photos, montages, word stacks, typewriter text, pen marks) for the archive-mono style; `src/archive-bg.tsx` = its old-letter background. `RK_PROJECT` selects the project. Tech logos come from the local Simple Icons pack: `<TechIcon>`, find names with `tools/icons/icons.py`.
 - `tools/`: the **tool library**, shared by every style: `images/` (free photo search with credits, background removal), `icons/` (tech logo lookup), `sound/` (sound effects, music), and `index.json`, the registry of every tool, component kit and theme feature. Search it with `python3 tools/tools.py search <words>`; `tools.py check` verifies it.
 - `styles/`: `index.json` registry, plus `theme.json`, `guidelines.md` and optional `reference/` (example frames to look at) per style
 - `brands/`: optional outro logos

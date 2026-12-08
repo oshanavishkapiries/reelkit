@@ -202,4 +202,4 @@ When done, give the user a short summary of what you checked and fixed, then ask
 - **Restyle:** `scaffold.py <slug> --style <id>`.
 - **A new style:** follow `skills/style-create/SKILL.md` (`/reelkit:style-create`). In short: copy `styles/<id>/`, edit `theme.json` and `guidelines.md`, and add the entry to `styles/index.json` with the `"kits"` and `"tools"` it relies on. Build it from the tool library first (`python3 tools/tools.py list`); add new tools or components to the library (not to the style folder) so later styles can use them, and run `python3 tools/tools.py check`. Add `reference/` with 6-10 example frames (about 540 px wide, JPG) and a `README.md` saying what to copy from each. Use frames from your own scenes; put frames from other people's videos in `reference/private/` (gitignored).
 
-When the user is happy, stop Studio and go to the **video-render** skill.
+When the user is happy, stop Studio and go to the **video-render** skill. It also designs the video's thumbnail (same size and style) and renders it with the video; you can pick an `image` for it now by putting a good photo or screenshot in `assets/`.

@@ -3,6 +3,7 @@
  "kits": {
   "lib": {"file": "engine/src/lib.tsx", "import": "@rk/lib", "summary": "base components and timing helpers, used by every style"},
   "motion": {"file": "engine/src/motion.tsx", "import": "@rk/motion", "summary": "motion kit: kinetic captions, logo bubbles, connectors, tiles, image cards, wipes (made for clean-light)"},
+  "thumbnail": {"file": "engine/src/thumbnail.tsx", "import": "@rk/thumbnail", "summary": "thumbnail kit: the title, picture, logo row and brand pieces of a video's thumbnail, and the automatic DefaultThumbnail"},
   "archive": {"file": "engine/src/archive.tsx", "import": "@rk/archive", "summary": "archive kit: cut-out and taped photos, montages, word stacks, typewriter, pen marks (made for archive-mono)"}
  },
  "entries": [
@@ -43,6 +44,14 @@
    "example": "python3 tools/sound/sound.py music my-video --mood cinematic",
    "output": "projects/<slug>/assets/music.wav",
    "needs": ["venv (switches to it automatically)"]},
+  {"id": "thumbnail", "kind": "tool", "name": "Video thumbnail", "path": "skills/video-render/scripts/thumbnail.py",
+   "summary": "One still image at the video's own size (same aspect ratio) and in its style. render.py makes it automatically after the video; design your own with --scaffold and look at it with --preview.",
+   "tags": ["thumbnail", "cover", "poster", "image", "still", "preview", "youtube", "aspect", "render"],
+   "use": "python3 skills/video-render/scripts/thumbnail.py <slug> --scaffold | --preview | --out <folder> [--format png|jpg]",
+   "example": "python3 skills/video-render/scripts/thumbnail.py my-video --preview",
+   "output": "projects/<slug>/build/thumbnail/preview.png, or <folder>/<slug>-thumbnail.png",
+   "needs": ["setup (engine/node_modules)"],
+   "notes": "Settings: script.json \"thumbnail\": {title, accent, kicker, subtitle, image, icons, logo, at}. A projects/<slug>/thumbnail/Thumbnail.tsx replaces the automatic layout."},
 
   {"id": "cue", "kind": "helper", "kit": "lib", "name": "cue / ease / pop / win / useT",
    "summary": "Timing helpers. cue('spoken words') = when the words are spoken; ease/pop/win = 0..1 curves from a start time; useT() = current time in seconds.",
@@ -102,6 +111,13 @@
   {"id": "PenArrow", "kind": "component", "kit": "archive", "name": "PenArrow", "summary": "Thin curved pen arrow that draws itself.", "tags": ["arrow", "pen", "annotation", "pointer", "curve"], "use": "<PenArrow at={a} x1 y1 x2 y2 bend={0.35} />"},
   {"id": "PenCircle", "kind": "component", "kit": "archive", "name": "PenCircle", "summary": "Thin pen oval with a flick drawn round its children.", "tags": ["circle", "pen", "annotation", "highlight"], "use": "<PenCircle at={a} out={...}>...</PenCircle>"},
   {"id": "LineSweep", "kind": "component", "kit": "archive", "name": "LineSweep", "summary": "Thin diagonal line swinging across the frame (engine plays it for transition kind blur).", "tags": ["transition", "line", "sweep"], "use": "<LineSweep at={a} />"},
+
+  {"id": "DefaultThumbnail", "kind": "component", "kit": "thumbnail", "name": "DefaultThumbnail", "summary": "The automatic thumbnail: kicker, picture, fitted title, subtitle, tech logos and brand logo in the video's style; wide frames put the picture beside the title.", "tags": ["thumbnail", "cover", "poster", "title", "image"], "use": "<DefaultThumbnail />", "related": ["thumbnail"]},
+  {"id": "ThumbTitle", "kind": "component", "kit": "thumbnail", "name": "ThumbTitle", "summary": "Title fitted to a box with balanced lines; accent words as inverse chips. For custom thumbnails.", "tags": ["thumbnail", "cover", "poster", "title", "image"], "use": "<ThumbTitle text=\"Cache it\" accent={['Cache']} />", "related": ["thumbnail"]},
+  {"id": "ThumbImage", "kind": "component", "kit": "thumbnail", "name": "ThumbImage", "summary": "Photo or screenshot from assets/ as a rounded card with the style's shadow (black and white in photo-mono styles).", "tags": ["thumbnail", "cover", "poster", "title", "image"], "use": "<ThumbImage src=\"shot.png\" w={800} h={500} />", "related": ["thumbnail"]},
+  {"id": "ThumbIcons", "kind": "component", "kit": "thumbnail", "name": "ThumbIcons", "summary": "Row of real technology logos (Simple Icons names).", "tags": ["thumbnail", "cover", "poster", "title", "image"], "use": "<ThumbIcons names={['redis', 'docker']} />", "related": ["thumbnail"]},
+  {"id": "ThumbLogo", "kind": "component", "kit": "thumbnail", "name": "ThumbLogo", "summary": "The brand logo the video ends on, when the project has one.", "tags": ["thumbnail", "cover", "poster", "title", "image"], "use": "<ThumbLogo w={300} />", "related": ["thumbnail"]},
+  {"id": "ThumbScrim", "kind": "component", "kit": "thumbnail", "name": "ThumbScrim", "summary": "Soft patch of the page colour behind content so text stays readable on textured backgrounds (archive).", "tags": ["thumbnail", "cover", "poster", "title", "image"], "use": "<ThumbScrim />", "related": ["thumbnail"]},
 
   {"id": "bg-kinds", "kind": "theme", "name": "Backgrounds", "path": "engine/src/lib.tsx",
    "summary": "theme.json \"bg\": {\"kind\": ...}: plain (flat), grain (matte + film grain), paper (dot grid), gradient (two-tone glow + grid), archive (old typed letter on grey paper; engine/src/archive-bg.tsx).",
