@@ -26,6 +26,9 @@ def main():
     ap.add_argument("--voice", help="override script.json voice.name for this take")
     ap.add_argument("--words-only", action="store_true", help="re-run only the word timings")
     ap.add_argument("--list-voices", action="store_true")
+    ap.add_argument("--engine", choices=("kokoro", "openrouter"),
+                    help="TTS engine for this take (default: script.json voice.engine, else kokoro). "
+                         "openrouter needs an approved voiceover item: tools/openrouter/openrouter.py")
     a = ap.parse_args()
     v = rk.config().get("voice")
     py = Path(v["python"]) if v else rk.venv_python()
@@ -44,7 +47,15 @@ def main():
     vd = d / "voice"
     vd.mkdir(exist_ok=True)
 
-    if not a.words_only:
+    engine = a.engine or s.get("voice", {}).get("engine", "kokoro")
+    if not a.words_only and engine == "openrouter":
+        # cloud voice: openrouter.py refuses unless the user approved a plan with a voiceover item
+        rk.say("TTS: OpenRouter (approved voiceover item in projects/<slug>/openrouter/plan.json)")
+        r = subprocess.run([sys.executable, str(rk.ROOT / "tools" / "openrouter" / "openrouter.py"), "run", a.slug, "--kind", "voiceover"])
+        if r.returncode:
+            rk.die("OpenRouter voice-over not made (see above). Plan it with: openrouter.py add <slug> voiceover --model <id> "
+                   "--voice <v>, then estimate, ask the user, approve, and re-run this. Already made? Use --words-only.")
+    elif not a.words_only:
         rk.say(f"TTS: {len(s['scenes'])} scenes, voice {a.voice or s.get('voice', {}).get('name', 'af_heart')}")
         cmd = [str(py), str(HERE / "tts.py"), str(d / "script.json"), str(vd), str(models)] + ([a.voice] if a.voice else [])
         if subprocess.run(cmd).returncode:

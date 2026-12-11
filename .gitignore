@@ -14,3 +14,8 @@ node_modules/
 __pycache__/
 *.pyc
 .DS_Store
+
+# secrets: API keys live in .env (copy .env.example); never commit them
+.env
+.env.*
+!.env.example

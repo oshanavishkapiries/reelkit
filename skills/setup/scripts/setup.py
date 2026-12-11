@@ -168,7 +168,7 @@ def main():
         print(report[-1], flush=True)
 
     # 1. Node + Python
-    print("\n== 1/5 Node.js and Python")
+    print("\n== 1/6 Node.js and Python")
     node = version(["node", "-v"])
     major = int(node.lstrip("v").split(".")[0]) if node else 0
     if major >= 18:
@@ -183,7 +183,7 @@ def main():
         rk.die("fix the missing tools above, then re-run setup")
 
     # 2. Remotion engine
-    print("\n== 2/5 Remotion engine and icon pack (engine/node_modules)")
+    print("\n== 2/6 Remotion engine and icon pack (engine/node_modules)")
     nm = rk.ENGINE / "node_modules"
     need = ["remotion", "roughjs", "simple-icons"]  # an older install may lack the newer packages: npm install adds them
     if any(not (nm / n).exists() for n in need) and not a.check:
@@ -198,7 +198,7 @@ def main():
     line(OK if cat else NO, "simple-icons (tech logos, CC0)", f"{len(cat)} icons; search with tools/icons/icons.py" if cat else "run setup without --check")
 
     # 3. Browser
-    print("\n== 3/5 Browser for rendering")
+    print("\n== 3/6 Browser for rendering")
     if not a.skip_browser:
         chrome = a.chrome or find_chrome()
         if chrome:
@@ -228,7 +228,7 @@ def main():
     py = rk.venv_python()
     models = rk.STATE / "models"
     if not a.skip_voice:
-        print("\n== 4/5 Voice tools (.reelkit/venv)")
+        print("\n== 4/6 Voice tools (.reelkit/venv)")
         if not a.check:
             make_venv(py)
             if run([str(py), "-c", "import kokoro_onnx, faster_whisper, soundfile, PIL"], capture_output=True).returncode:
@@ -242,7 +242,7 @@ def main():
         ok = py.exists() and not subprocess.run([str(py), "-c", "import kokoro_onnx, faster_whisper, soundfile, PIL"], capture_output=True).returncode
         line(OK if ok else NO, "kokoro-onnx + faster-whisper + pillow", str(py) if ok else "not installed")
 
-        print("\n== 5/5 Voice models (.reelkit/models)")
+        print("\n== 5/6 Voice models (.reelkit/models)")
         models.mkdir(parents=True, exist_ok=True)
         if not a.check:
             for fn in KOKORO_FILES:
@@ -254,6 +254,25 @@ def main():
         wh = (models / "whisper").exists() and any((models / "whisper").rglob("model.bin"))
         line(OK if wh else WARN, f"Whisper {WHISPER}", "ready" if wh else "downloads on first use")
         cfg["voice"] = {"python": str(py), "models": str(models), "whisper": WHISPER}
+
+    # 6. optional cloud keys (.env): never required, never sent anywhere by setup
+    print("\n== 6/6 Optional: OpenRouter (paid image / video / voice generation)")
+    env, example = rk.ROOT / ".env", rk.ROOT / ".env.example"
+    if not env.exists() and example.exists() and not a.check:
+        shutil.copy(example, env)
+        os.chmod(env, 0o600)
+        print("  created .env from .env.example (empty keys; it is gitignored)")
+    keys = {}
+    if env.exists():
+        for ln in env.read_text(encoding="utf-8").splitlines():
+            if "=" in ln and not ln.lstrip().startswith("#"):
+                k, v = ln.split("=", 1)
+                keys[k.strip()] = v.strip().strip("\"'")
+    if keys.get("OPENROUTER_API_KEY"):
+        line(OK, "OpenRouter key", "in .env" + (", with management key" if keys.get("OPENROUTER_MANAGEMENT_KEY") else "")
+             + "; check credit: python3 tools/openrouter/openrouter.py status")
+    else:
+        line(WARN, "OpenRouter (optional)", "no key; to generate images/clips/voices add OPENROUTER_API_KEY to .env (see .env.example)")
 
     if not a.check:
         rk.save_config(cfg)

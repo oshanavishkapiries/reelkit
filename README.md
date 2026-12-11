@@ -35,7 +35,7 @@ Everything runs locally:
 - word timings come from [faster-whisper](https://github.com/SYSTRAN/faster-whisper) on CPU
 - rendering uses your existing Chrome, or Remotion's own headless Chrome
 
-No cloud GPU and no API keys.
+No cloud GPU and no API keys needed. Optionally, an [OpenRouter](https://openrouter.ai) key in `.env` lets the agent generate missing images, short clips or a different voice; it always shows the price and the credit left and asks before spending.
 
 ## The skill workflow
 
@@ -127,7 +127,7 @@ Then register it in `styles/index.json`.
 
 ## Tool library
 
-Every helper a video can use lives in one library, `tools/`, shared by all styles: free photo search with credits, background removal, tech-logo lookup, sound effects and music, plus a searchable registry of every engine component and theme feature.
+Every helper a video can use lives in one library, `tools/`, shared by all styles: free photo search with credits, background removal, tech-logo lookup, atlas maps, sound effects and music, optional paid generation (OpenRouter), plus a searchable registry of every engine component and theme feature.
 
 ```bash
 python3 tools/tools.py search photo person     # -> images, cutout, CutoutPhoto, TapedPhoto, ImageCard, ...
@@ -150,6 +150,7 @@ Every render also makes a thumbnail: one image with the video's exact size (9:16
 - **Tech logos** (React, Redis, Docker, PostgreSQL, …): `<TechIcon name="redis" />` draws the real logo from the local [Simple Icons](https://simpleicons.org) pack (3000+ logos, CC0, installed by setup, offline, no API). They keep their real shape and brand colour in every style (never restyled to the hand-drawn look). Find names with `python3 tools/icons/icons.py <name>`.
 - **Generic icons** (database, server, user, …): Lucide, inside `IconBadge`.
 - **Photos from free image libraries:** `python3 tools/images/images.py search <slug> "thomas edison portrait"` searches Wikimedia Commons, Openverse, The Met, Pixabay and Unsplash at once (free; only licences that allow commercial use), downloads candidates and makes a numbered contact sheet. `images.py pick <slug> <set> 3 --as edison.jpg` copies one into `assets/` and logs its credit in `assets/SOURCES.txt`. `images.py cutout <slug> edison.jpg` removes the background locally (IS-Net model on CPU, ~170 MB, downloaded once) for cut-out photos.
+- **Generated images, clips and voices (optional, paid):** `python3 tools/openrouter/openrouter.py` plans items, prices them against your OpenRouter credit, and only generates after you approve (`status`, `models`, `add`, `estimate`, `approve`, `run`). Set `OPENROUTER_API_KEY` in `.env` (copy `.env.example`).
 - **Your own images and clip art:** put them in `projects/<slug>/assets/` and use `staticFile('name.png')`.
 
 Logos are trademarks of their owners: use them to refer to the product, not to imply endorsement.
@@ -178,7 +179,8 @@ reelkit/
     video-voice/           SKILL.md + scripts/voice.py (+ tts.py, words.py run in the venv)
     video-scenes/          SKILL.md + scripts/scaffold.py, dev.py (Studio), snapshot.py (frames)
   tools/                   tool library shared by every style: index.json (registry), tools.py (search),
-                           images/ (free photos, credits, cutouts), icons/ (logo lookup), sound/ (effects, music)
+                           images/ (free photos, credits, cutouts), icons/ (logo lookup), maps/ (atlas maps),
+                           sound/ (effects, music), openrouter/ (paid, opt-in image/clip/voice generation)
     video-render/          SKILL.md + scripts/render.py, thumbnail.py
   core/rk.py               shared: paths, config, project loading, `sync` code generation
   engine/                  the Remotion project shared by every video
@@ -206,6 +208,7 @@ reelkit/
     voice/                 vo.wav, voice_timing.json, words.json, word_timings.txt
     assets/                images etc. (served to scenes via staticFile)
     build/                 gen/ (generated TS), public/, snapshots/, out/
+  .env.example             optional API keys (copy to .env, which is gitignored): OpenRouter
   .reelkit/                ── gitignored: venv, voice models, config.json ──
 ```
 

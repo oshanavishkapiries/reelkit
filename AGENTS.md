@@ -36,7 +36,7 @@ The scripts print what to do next.
 
 ## Rules
 
-- **Everything runs locally.** Don't add cloud GPUs, Colab or paid APIs unless the user asks.
+- **Everything runs locally.** Don't add cloud GPUs, Colab or paid APIs unless the user asks. The one opt-in exception is OpenRouter generation (`tools/openrouter/`, key in `.env`): use it only when the free route has failed, only after showing the user the estimate (cost per item, total, credit left before and after) and getting their yes, and look at every generated file before it goes in a scene (`skills/video-scenes/SKILL.md`, *Generated media*). Keys live only in `.env` (gitignored): never print, commit or ask for them in chat.
 - **Never commit project output.** `projects/` (scripts, voice, scenes, builds, videos) and `.reelkit/` (venv, models, config) are gitignored. Keep it that way.
 - **The scenes step is preview only.** It runs Remotion Studio (`dev.py`) and may take single-frame PNG snapshots (`snapshot.py`) to check layout, but it never renders a video. Only the render step renders, and only once the user has approved the scenes.
 - **Every render makes a thumbnail.** `render.py` renders it automatically (same size and style as the video). Before rendering, design it with `skills/video-render/scripts/thumbnail.py <slug> --scaffold` / `--preview` and review it like scenes (`skills/video-render/SKILL.md`, step 2).
@@ -45,7 +45,8 @@ The scripts print what to do next.
 - **Ask the user** at these points; don't guess:
   - the interview answers (platform, duration, …)
   - whether to add branding (brand, logo, handle), for every video
-  - images you can't find on the web: ask the user for them, don't fill in with a poor match
+  - images you can't find on the web: ask the user for them (or, with a key set, offer to generate them with OpenRouter at a stated price), don't fill in with a poor match
+  - any OpenRouter spend: show the estimate and wait for a yes before `approve`/`run`
   - whether to keep content inside the platform safe area (on/off), before building scenes: `scaffold.py` refuses to run until it is set
   - the visual style, if none is set
   - the output folder before rendering
@@ -64,7 +65,7 @@ The scripts print what to do next.
 
 - `core/rk.py`: shared Python (paths, config, project loading, `sync` code generation)
 - `engine/`: the single Remotion project for all videos (`Reel`, `ReelSafe` and the one-frame `Thumbnail` composition; `src/thumbnail.tsx` = thumbnail kit). `src/lib.tsx` = component library, `src/motion.tsx` = motion kit (kinetic text, logo bubbles, connectors, tiles, image cards, transitions). `src/archive.tsx` = archive kit (cut-out and taped photos, montages, word stacks, typewriter text, pen marks) for the archive-mono style; `src/archive-bg.tsx` = its old-letter background. `src/voxel.tsx` = voxel kit (isometric voxel cubes, dot-matrix lettering, clip-wipe reveals, index tags, count-ups) for the beetlecode style. `src/desk.tsx` = desk kit (paper strips, plaque, red years, polaroids, pin board, tickets, book) for the sepia-desk style; `src/desk-bg.tsx` = its wood/parchment/plaster/felt surfaces and lamp overlay. `src/dossier.tsx` = dossier kit (camera moves, spec sheets with data bars, line-art photos, red callouts and tints, checklists, archive screens, title boxes, typed documents, record tables, clippings, atlas maps with arrows) for the dossier style; its maps come from `tools/maps/maps.py` (Natural Earth, drawn locally). `RK_PROJECT` selects the project. Tech logos come from the local Simple Icons pack: `<TechIcon>`, find names with `tools/icons/icons.py`.
-- `tools/`: the **tool library**, shared by every style: `images/` (free photo search with credits, background removal), `icons/` (tech logo lookup), `maps/` (political atlas maps), `sound/` (sound effects, music), and `index.json`, the registry of every tool, component kit and theme feature. Search it with `python3 tools/tools.py search <words>`; `tools.py check` verifies it.
+- `tools/`: the **tool library**, shared by every style: `images/` (free photo search with credits, background removal), `icons/` (tech logo lookup), `maps/` (political atlas maps), `openrouter/` (paid, opt-in image/video/voice generation; key in `.env`), `sound/` (sound effects, music), and `index.json`, the registry of every tool, component kit and theme feature. Search it with `python3 tools/tools.py search <words>`; `tools.py check` verifies it.
 - `styles/`: `index.json` registry, plus `theme.json`, `guidelines.md` and optional `reference/` (example frames to look at) per style
 - `brands/`: optional outro logos
 - `README.md`: the human overview

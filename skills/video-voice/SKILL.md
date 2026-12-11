@@ -28,6 +28,16 @@ python3 skills/video-voice/scripts/voice.py --list-voices
 
 If it says the voice tools are not installed, run the **setup** skill first.
 
+## Cloud voice (OpenRouter, optional and paid)
+
+Kokoro is the default and free. If the user wants another voice (ElevenLabs, Gemini, MiniMax, …) and `.env` has an OpenRouter key:
+1. Pick a model and voice: `python3 tools/openrouter/openrouter.py models speech [--search words]`, then `show <model>` for its voices. Play safe: one short `speech` item (`add <slug> speech --text "..." --voice <v> --as sample.mp3`) lets the user hear a voice before paying for the whole script.
+2. `python3 tools/openrouter/openrouter.py add <slug> voiceover --model <id> --voice <voice> [--speed 1.0] [--instructions "calm documentary narrator"]`
+3. `openrouter.py estimate <slug>`: show the user the cost (priced per character of the script) and the credit left, and ask. After their yes: `openrouter.py approve <slug>`.
+4. `python3 skills/video-voice/scripts/voice.py <slug> --engine openrouter` (or set `"engine": "openrouter"` in script.json `voice`). It records each scene through OpenRouter into the same `voice/vo.wav` and `voice_timing.json` Kokoro writes, then makes word timings locally with Whisper as usual.
+
+Changing the script text after approval invalidates it: a new take is a new estimate and a new yes. To redo only the timings, use `--words-only` (free).
+
 ## After recording
 
 1. Report the length against the target and the platform cap. If it's far off, offer to:

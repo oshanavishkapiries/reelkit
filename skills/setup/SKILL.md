@@ -33,7 +33,16 @@ Run scripts from there.
 | Kokoro TTS (kokoro-onnx), faster-whisper | `.reelkit/venv` | Uses `uv` if present. Works on Pythons without ensurepip. |
 | Voice models | `.reelkit/models` | Kokoro v1.0 (~330 MB), Whisper small.en (~480 MB) |
 
-Settings go to `.reelkit/config.json`. The whole `.reelkit/` folder is local and gitignored.
+Settings go to `.reelkit/config.json`. The whole `.reelkit/` folder is local and gitignored. Optional API keys go to `.env` (also gitignored).
+
+## Optional: OpenRouter (cloud images, video clips, voices)
+
+Not needed for anything above; it lets agents generate media that free libraries don't have, and it costs the user money.
+1. Setup creates `.env` from `.env.example` in the reelkit folder (gitignored; never commit it).
+2. The user creates a key at https://openrouter.ai/settings/keys and pastes it as `OPENROUTER_API_KEY=` in `.env`. Suggest giving the key a **credit limit** there: it caps what reelkit can spend, and the tool shows what is left of it.
+3. Optional: `OPENROUTER_MANAGEMENT_KEY=` (https://openrouter.ai/settings/management-keys) shows the whole account balance; it is only used to read it.
+4. Check: `python3 tools/openrouter/openrouter.py status` shows the key, the credit left and the limit. `setup.py --check` reports whether a key is set (offline).
+Never ask the user to paste a key into the chat; they edit `.env` themselves. Never print or log a key.
 
 ## Flags
 
