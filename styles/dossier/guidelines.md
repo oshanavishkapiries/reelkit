@@ -16,8 +16,8 @@ import EUROPE from '@project/assets/maps/europe.json';   // a map made with tool
 **Tool library.** This style relies on the `lib`, `archive` (helpers) and `dossier` kits, and on the `images`, `cutout`, `maps`, `sfx` and `music` tools. Anything else in the library (`python3 tools/tools.py search <words>`) may be used when it fits the look, for example `TechIcon` for a modern brand or `Surface` from `@rk/desk` for another desk surface.
 
 ## Canvas and colour
-- The engine draws a warm **oak tabletop** (`"bg": {"kind": "desk", "surface": "wood", "wood": "#8c552b", "planks": false}`) with a light vignette and fine grain. Sheets, documents, tables, clippings and the TV lie on it.
-- Four kinds of scene, so the video keeps changing ground: **desk** (a sheet or file on the wood), **map** (`MapView`, full frame), **archive** (`ArchiveScreen`, black), **hero photo** (`FullPhoto`, full bleed). Never run more than two desk scenes in a row.
+- The engine draws a navy **blueprint drafting table** (`"bg": {"kind": "desk", "surface": "blueprint"}`: deep blue paper with a faint engineering grid) with a light vignette and fine grain. Sheets, documents, tables, clippings and the TV lie on it. (Until December 2026 it was an oak desk, `"surface": "wood"`; the reference frames still show the wood.)
+- Four kinds of scene, so the video keeps changing ground: **desk** (a sheet or file on the table), **map** (`MapView`, full frame), **archive** (`ArchiveScreen`, black), **hero photo** (`FullPhoto`, full bleed). Never run more than two desk scenes in a row.
 - Palette: paper white, **pale blue panels** and **mid-blue bars** (`STYLE.dossier`), navy-black ink (`C.text`), and **one red** (`C.accent`) for callouts, tints, ticks, underlines, the hot end of a record bar and the subject country on maps. Map colours: red subject, slate-green others, pale sea, dark-blue arrows (`dossier.map`, `dossier.arrow`). No other colours.
 - Photos keep their colour on full-bleed shots. Archive material gets a tone: `sepia` (1940s-50s), `mono`, `faded` (60s-70s colour film).
 

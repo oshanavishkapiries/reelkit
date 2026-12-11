@@ -1,14 +1,14 @@
 // "desk" background (styles/<id>/theme.json "bg": {"kind": "desk"}): warm vintage surfaces seen from
-// above under one lamp. Four surfaces, all generated here (SVG noise, gradients), nothing copied from a
+// above under one lamp. Five surfaces, all generated here (SVG noise, gradients), nothing copied from a
 // reference: wood (dark desk planks), paper (aged parchment with stains), wall (old plaster blocks),
-// felt (dark green desk cloth). The engine draws bg.surface behind every scene and DeskLight (spotlight
+// felt (dark green desk cloth), blueprint (navy drafting table with a faint engineering grid). The engine draws bg.surface behind every scene and DeskLight (spotlight
 // vignette, warm tint, film grain) over every scene; scenes switch the surface with <Surface kind=.../>
 // from '@rk/desk'.
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {FPS, H, SCENE_STARTS, STYLE, W} from './theme';
 
-export type SurfaceKind = 'wood' | 'paper' | 'wall' | 'felt';
+export type SurfaceKind = 'wood' | 'paper' | 'wall' | 'felt' | 'blueprint';
 // bg.wood = base colour of the wood planks (default dark walnut #4f331d; lighter = warmer oak);
 // bg.planks = false draws one smooth tabletop (grain only, no plank seams)
 const BG = (STYLE.bg ?? {}) as {kind?: string; surface?: SurfaceKind; light?: number; grain?: number; drift?: number; warm?: string; wood?: string; planks?: boolean};
@@ -105,9 +105,28 @@ const Felt: React.FC<{seed: number}> = ({seed}) => (
   </AbsoluteFill>
 );
 
+// Navy drafting table: deep blue paper with a fine and a major engineering grid in pale cyan, soft
+// mottling and darker edges. Cool and technical (engineering, space, aviation stories).
+const Blueprint: React.FC<{seed: number}> = ({seed}) => {
+  const u = Math.min(W, H) / 1080;
+  const minor = 36 * u, major = minor * 5;
+  const line = (a: number, w: number) => `rgba(170,215,240,${a}) ${w}px, transparent ${w}px`;
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse 85% 70% at 50% 45%, #1f4468, #163452 65%, #0e2238)'}}>
+      <AbsoluteFill style={{backgroundImage: `linear-gradient(${line(0.07, 1.2 * u)}), linear-gradient(90deg, ${line(0.07, 1.2 * u)})`, backgroundSize: `${minor}px ${minor}px`}} />
+      <AbsoluteFill style={{backgroundImage: `linear-gradient(${line(0.16, 2 * u)}), linear-gradient(90deg, ${line(0.16, 2 * u)})`, backgroundSize: `${major}px ${major}px`,
+        backgroundPosition: `${rnd(seed) * major}px ${rnd(seed + 3) * major}px`}} />
+      {/* paper mottling and fibre */}
+      <Noise id={`bp-a${seed}`} freq="0.005" oct={3} seed={seed} matrix={BROWN(0.03, 0.08, 0.16, 2.2, -0.95)} opacity={0.45} />
+      <Noise id={`bp-b${seed}`} freq="0.6" oct={2} seed={seed + 2} matrix={BROWN(0.02, 0.06, 0.12, 1.4, -0.5)} opacity={0.25} />
+      <AbsoluteFill style={{boxShadow: `inset 0 0 ${240 * u}px rgba(4,12,24,0.6)`}} />
+    </AbsoluteFill>
+  );
+};
+
 // One surface, full frame. `push` = extra scale (slow camera push-in).
 export const DeskSurface: React.FC<{kind?: SurfaceKind; seed?: number; push?: number}> = ({kind = 'wood', seed = 1, push = 1}) => {
-  const S = kind === 'paper' ? Paper : kind === 'wall' ? Wall : kind === 'felt' ? Felt : Wood;
+  const S = kind === 'paper' ? Paper : kind === 'wall' ? Wall : kind === 'felt' ? Felt : kind === 'blueprint' ? Blueprint : Wood;
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
       <AbsoluteFill style={{transform: `scale(${push})`}}>

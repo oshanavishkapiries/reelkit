@@ -92,7 +92,7 @@ export const PaperPatch: React.FC<{w: number; h: number; tone?: Tone; burnt?: bo
 // ---------------------------------------------------------------- surfaces
 
 // Full-frame surface for this scene (put it first): 'wood' desk, 'paper' parchment, 'wall' plaster,
-// 'felt' green cloth. Pushes in slowly from `at` (the scene start).
+// 'felt' green cloth, 'blueprint' navy drafting table. Pushes in slowly from `at` (the scene start).
 export const Surface: React.FC<{kind?: SurfaceKind; at?: number; seed?: number}> = ({kind = 'paper', at = 0, seed = 2}) => {
   const t = useT();
   return <DeskSurface kind={kind} seed={seed} push={1.02 + 0.006 * Math.max(0, t - at)} />;

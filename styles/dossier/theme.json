@@ -1,7 +1,7 @@
 {
  "id": "dossier",
  "colors": {
-  "bg": "#1b140e",
+  "bg": "#0e2238",
   "text": "#1b252c",
   "sub": "#3a4852",
   "muted": "#6b7a84",
@@ -36,12 +36,12 @@
  },
  "bg": {
   "kind": "desk",
-  "surface": "wood",
+  "surface": "blueprint",
   "wood": "#8c552b",
   "light": 0.32,
   "grain": 0.06,
   "drift": 0.6,
-  "warm": "rgba(255,200,140,0.04)",
+  "warm": "rgba(120,180,255,0.04)",
   "planks": false
  },
  "dossier": {
