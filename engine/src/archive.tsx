@@ -13,15 +13,16 @@ import {WORDS} from '@gen/words';
 export const U = Math.min(W, H) / 1080;
 const SIGN = STYLE.bg?.kind === 'archive' ? loadSign('normal', {weights: ['400'], subsets: ['latin']}).fontFamily : 'cursive';
 const MONO_PHOTO = STYLE.photo?.mono !== false; // style default: photos turn black and white
-const photoFilter = (color?: boolean) => (color || !MONO_PHOTO ? '' : `grayscale(1) contrast(${STYLE.photo?.contrast ?? 1.08})`);
+// photo.mono = black and white; otherwise photo.filter (a CSS filter, e.g. a sepia tone) unless `color` keeps the original
+export const photoFilter = (color?: boolean) => (color ? '' : MONO_PHOTO ? `grayscale(1) contrast(${STYLE.photo?.contrast ?? 1.08})` : STYLE.photo?.filter ?? '');
 const src_ = (s: string) => (/^https?:/.test(s) ? s : staticFile(s));
 export const SHADOW_DEEP = '0 50px 80px -20px rgba(0,0,0,0.55), 0 16px 30px rgba(0,0,0,0.25)';
 
-// soft settle used by most entrances (little overshoot, documentary-calm)
-const settle = (t: number, a: number) => (t < a ? 0 : spring({frame: (t - a) * FPS, fps: FPS, config: {damping: 18, stiffness: 120, mass: 0.8}}));
+// soft settle used by most entrances (shared with the desk kit) (little overshoot, documentary-calm)
+export const settle = (t: number, a: number) => (t < a ? 0 : spring({frame: (t - a) * FPS, fps: FPS, config: {damping: 18, stiffness: 120, mass: 0.8}}));
 
 // leaving: blur + fade over ~0.4 s. Returns [opacity, blur px]
-const leave = (t: number, out?: number, d = 0.4): [number, number] => {
+export const leave = (t: number, out?: number, d = 0.4): [number, number] => {
   if (out === undefined) return [1, 0];
   const p = ease(t, out, d);
   return [1 - p, p * 22 * U];
@@ -33,7 +34,7 @@ const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
 
 // Spoken time of each word in `words`, matched in order from `at` (a cue()). Words the voice says
 // differently (numbers, symbols) get an estimate just after the previous one.
-const timeWords = (words: string[], at: number): number[] => {
+export const timeWords = (words: string[], at: number): number[] => {
   let i = WORDS.findIndex(([s]) => s >= at - 0.03);
   if (i < 0) i = WORDS.length;
   let last = at - 0.22;
@@ -239,8 +240,9 @@ export const WordStack: React.FC<{
 
 // Typewriter text: each word types out letter by letter while it is spoken, with a blinking cursor.
 // The full line is laid out from the start (unrevealed letters are invisible), so nothing shifts.
-export const TypeText: React.FC<{text: string; at: number; out?: number; size?: number; weight?: number; color?: string; cursor?: boolean; thin?: boolean}> = ({
-  text, at, out, size = 64, weight = 700, color = C.text, cursor = true, thin,
+// `accent`: words drawn in the accent colour (e.g. accent={['improved']}).
+export const TypeText: React.FC<{text: string; at: number; out?: number; size?: number; weight?: number; color?: string; cursor?: boolean; thin?: boolean; accent?: string[]}> = ({
+  text, at, out, size = 64, weight = 700, color = C.text, cursor = true, thin, accent,
 }) => {
   const t = useT();
   const words = useMemo(() => text.split(/\s+/).filter(Boolean), [text]);
@@ -263,7 +265,18 @@ export const TypeText: React.FC<{text: string; at: number; out?: number; size?: 
   return (
     <div style={{font: `${thin ? 300 : weight} ${size * U}px ${DISPLAY}`, color, whiteSpace: 'nowrap', opacity: o, filter: blur ? `blur(${blur}px)` : undefined,
       letterSpacing: '-0.01em'}}>
-      <span>{full.slice(0, shown)}</span>
+      {accent?.length ? (
+        <span>{(() => {
+          let pos = 0;
+          return words.map((w, i) => {
+            const seg = (i ? ' ' : '') + w;
+            const vis = seg.slice(0, Math.max(0, shown - pos));
+            pos += seg.length;
+            const hit = accent.some((a) => norm(a) === norm(w));
+            return <span key={i} style={hit ? {color: C.accent} : undefined}>{vis}</span>;
+          });
+        })()}</span>
+      ) : <span>{full.slice(0, shown)}</span>}
       {cursor && shown < total + 1 && (
         <span style={{display: 'inline-block', width: 0, borderLeft: `${Math.max(3, 4 * U)}px solid ${color}`, height: '0.95em', verticalAlign: '-0.12em',
           marginLeft: 2 * U, opacity: blink ? 1 : 0}} />

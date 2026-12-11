@@ -6,6 +6,7 @@ import * as SI from 'simple-icons';
 import {C, DISPLAY, FONT, FPS, FS, H, HS, MONO, RF, SOUND, STYLE, W} from './theme';
 import {WORDS} from '@gen/words';
 import {ArchivePaper} from './archive-bg';
+import {DeskBg} from './desk-bg';
 
 // ---------------------------------------------------------------- time helpers
 
@@ -164,11 +165,12 @@ const Grain: React.FC<{opacity: number}> = ({opacity}) => (
   </svg>
 );
 
-// styles/<id>/theme.json "bg": {"kind": "plain" | "grain" | "paper" | "gradient" | "archive", ...}
+// styles/<id>/theme.json "bg": {"kind": "plain" | "grain" | "paper" | "gradient" | "archive" | "desk", ...}
 export const Bg: React.FC = () => {
   const bg = STYLE.bg as any;
   if (bg.kind === 'plain') return <AbsoluteFill style={{background: C.bg}} />; // flat canvas, nothing else
   if (bg.kind === 'archive') return <ArchivePaper />; // old typed letter on grey paper (archive-bg.tsx)
+  if (bg.kind === 'desk') return <DeskBg />; // vintage wood/parchment/plaster under a lamp (desk-bg.tsx)
   if (bg.kind === 'paper') {
     // flat light paper with a faint dot grid (dot = colour, grid = spacing px, r = dot radius px)
     return (

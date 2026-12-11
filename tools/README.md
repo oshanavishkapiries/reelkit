@@ -1,6 +1,6 @@
 # reelkit tool library
 
-Everything a scene or a style can use, in one place: command-line tools (find photos, cut them out, look up logos, make sound and music), engine components (`@rk/lib`, `@rk/motion`, `@rk/archive`, `@rk/voxel`) and theme features (backgrounds, transitions, captions, automatic sounds).
+Everything a scene or a style can use, in one place: command-line tools (find photos, cut them out, look up logos, make sound and music), engine components (`@rk/lib`, `@rk/motion`, `@rk/archive`, `@rk/voxel`, `@rk/desk`) and theme features (backgrounds, transitions, captions, automatic sounds).
 
 **Everything here works in every style.** A component's `made_for` only says which style it was first designed for; a new style may use any of them.
 
@@ -31,6 +31,7 @@ Kits (import in scenes):
 | `motion` | `@rk/motion` | `KineticText`, `Bubble`, `Connector`, `Tile`, `ImageCard`, `Bullet`, `LocalGrid`, `BlurOut`, … |
 | `archive` | `@rk/archive` | `CutoutPhoto`, `TapedPhoto`, `Montage`, `WordStack`, `TypeText`, `GhostWord`, `PenArrow`, `PenCircle`, `LineSweep` |
 | `voxel` | `@rk/voxel` | `VoxelGrid`, `Cube`, `CubeSvg`, `DotMatrixText`, `matrixDots`, `Headline`, `ClipReveal`, `IndexTag`, `CountUp`, `Hairline`, `Backdrop`, `Drift` |
+| `desk` | `@rk/desk` | `Surface`, `Sheet`, `PaperPatch`, `PaperStrip`, `NameTag`, `Plaque`, `Year`, `Ribbon`, `Polaroid`, `PinBoard`, `Ticket`, `Envelope`, `Book` |
 
 The full list with descriptions is `tools/index.json` (`tools.py list`).
 

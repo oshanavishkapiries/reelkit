@@ -69,6 +69,8 @@ import {At, Title, Text, Chip, Card, IconBadge, DB, Flow, Mover, Meter, Ring, Ph
 // import {CutoutPhoto, TapedPhoto, Montage, WordStack, TypeText, GhostWord, PenArrow, PenCircle, LineSweep, U} from '@rk/archive';
 // voxel kit (isometric cubes, dot-matrix lettering, clip-wipe reveals, index tags, count-ups), for beetlecode:
 // import {VoxelGrid, Cube, DotMatrixText, Headline, ClipReveal, IndexTag, CountUp, Hairline, Backdrop, Drift, U} from '@rk/voxel';
+// desk kit (vintage desk props: surfaces, torn paper labels, plaque, red years, polaroids, pin board, book), for sepia-desk:
+// import {Surface, Sheet, PaperStrip, NameTag, Plaque, Year, Ribbon, Polaroid, PinBoard, Ticket, Envelope, Book, U} from '@rk/desk';
 
 export const S2: React.FC = () => {
   const t = useT();                 // absolute time in seconds
@@ -115,6 +117,12 @@ export const S2: React.FC = () => {
 - `VoxelGrid` (isometric cubes snapping onto a grid; `platform(n)`, `hold` + `first` for a hero cube), `Cube`, `CubeSvg`, `DotMatrixText` (5x7 dot lettering that boots up; `matrixDots()` for custom dot animation).
 - `Headline` (stacked lines wiping up), `ClipReveal` (clip-path wipe from the bottom + 1.12 -> 1 scale), `IndexTag` (`//001 LABEL`), `CountUp`, `Hairline`, `Backdrop` (full-frame ink panel), `Drift` (slow camera).
 - Read `engine/src/voxel.tsx` for props. Every object takes `at` (a `cue()`) and most take `out`.
+
+**Desk kit** (`@rk/desk`): vintage props on a desk under a lamp, required by Sepia Desk and usable anywhere (a `PinBoard` or `Polaroid` works in any style).
+- `Surface` (per-scene wood / parchment / plaster wall / green felt), `Sheet` (torn parchment page holding children), `Envelope` (wax-sealed decor), `Book` (opens, `left`/`right` page content).
+- `PaperStrip` (torn, burnt paper caption, words appear as spoken, red `accent` words), `NameTag`, `Plaque` (black enamel, gold rim), `Year` (red italic serif; `paper`, `circle`), `Ticket` (year writes on), `Ribbon` (curved banner).
+- `Polaroid` (sepia print, caption, paper clip), `PinBoard` (clippings with red pins and string). Pair with archive `TypeText accent={[...]}` and `CutoutPhoto frame="none"`.
+- Read `engine/src/desk.tsx` for props. Every object takes `at` (a `cue()`) and most take `out`.
 
 **Hand-drawn annotations** (`Arrow`, `Circled`, `Underline`): they draw themselves in from time `a`.
 - `<Arrow t={t} a={a} x1 y1 x2 y2 />`, `<Circled t={t} a={a}>…number…</Circled>`, `<Underline t={t} a={a} w={300} />`.

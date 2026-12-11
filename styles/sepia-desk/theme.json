@@ -1,0 +1,31 @@
+{
+ "id": "sepia-desk",
+ "colors": {
+  "bg": "#5b3c23",
+  "text": "#2a1a0e",
+  "sub": "#4a3423",
+  "muted": "#8a6f50",
+  "dim": "#b8a07a",
+  "accent": "#9e2a22",
+  "onAccent": "#f3e6c8",
+  "surface": "#ead7ad",
+  "line": "#5a4128"
+ },
+ "fonts": {
+  "display": {"family": "Special Elite", "weights": ["400"], "scale": 1.0},
+  "ui": {"family": "DM Serif Display", "weights": ["400"], "scale": 1.0}
+ },
+ "bg": {"kind": "desk", "surface": "wood", "light": 0.75, "grain": 0.12, "drift": 1, "warm": "rgba(255,170,80,0.07)"},
+ "photo": {"mono": false, "filter": "sepia(0.55) saturate(0.85) contrast(1.06) brightness(0.96)"},
+ "title": {"uppercase": false, "glow": false, "weight": 400},
+ "keywords": {"kind": "none", "y": 0.62, "size": 72, "hold": 2.2},
+ "transition": {"kind": "blur", "line": false},
+ "card": {
+  "shadow": "0 26px 40px -14px rgba(20,10,2,0.6), 0 6px 12px rgba(20,10,2,0.3)",
+  "shadowBig": "0 50px 80px -20px rgba(20,10,2,0.65), 0 16px 30px rgba(20,10,2,0.3)"
+ },
+ "db": {"edge": "#8a6f50", "mid": "#c9b089", "top": "#ead7ad", "stroke": "#2a1a0e"},
+ "motion": {"speed": 0.9},
+ "logo_width": 560,
+ "sfx": {"scene": "whoosh", "key": null, "scene_lead": 0.3}
+}

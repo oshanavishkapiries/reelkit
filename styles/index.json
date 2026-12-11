@@ -66,6 +66,29 @@
     "music",
     "icons"
    ]
+  },
+  {
+   "id": "sepia-desk",
+   "name": "Sepia Desk",
+   "path": "sepia-desk",
+   "summary": "Warm vintage storytelling shot from above a desk under one lamp: dark wood, aged parchment and plaster surfaces, a spotlight vignette and grain, torn and burnt paper labels typed in a bold serif, an enamel plaque, big red italic years, sepia polaroids with paper clips, clippings pinned with red pins and string, tickets, wax-sealed envelopes, an opening book, typewriter lines with one red word, blur cuts. Built with the @rk/desk kit (plus archive photos and text).",
+   "best_for": [
+    "invention and origin stories",
+    "history and biography",
+    "mystery and true stories",
+    "\"how it started\" brand histories"
+   ],
+   "kits": [
+    "lib",
+    "archive",
+    "desk"
+   ],
+   "tools": [
+    "images",
+    "cutout",
+    "sfx",
+    "music"
+   ]
   }
  ]
 }

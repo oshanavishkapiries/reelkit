@@ -223,6 +223,29 @@ def sfx_whoomp():
     return lowpass(noise(sec), 220 + 500 * bell) * bell * 0.9 + sine(f, sec, 0.3, 0.04) * 0.7
 
 
+def sfx_paper():
+    """dry paper rustle / slide: a label, sheet or photo lands on the desk"""
+    sec = 0.32
+    p = np.linspace(0, 1, int(SR * sec))
+    grit = (RNG.uniform(0, 1, len(p)) > 0.55) * 1.0  # crackly paper fibres
+    body = highpass(noise(sec), 1800) * (0.5 + 0.5 * grit) * np.sin(np.pi * np.minimum(p * 1.4, 1)) ** 1.5 * np.exp(-p * 3)
+    thump = lowpass(noise(sec), 400) * env(len(p), 0.004, 0.04) * 0.6
+    return body + thump
+
+
+def sfx_typewriter():
+    """old typewriter: a few heavy key strikes and a small bell at the end"""
+    x = np.zeros(int(SR * 1.0))
+    at = 0.0
+    for _ in range(6):
+        k = mix(highpass(noise(0.02), 900) * env(int(SR * 0.02), 0.0004, 0.006), lowpass(noise(0.05), 500) * env(int(SR * 0.05), 0.0008, 0.015) * 0.8,
+                sine(RNG.uniform(500, 800), 0.04, 0.01, 0.0005) * 0.4)
+        place(x, k * RNG.uniform(0.7, 1.0), at)
+        at += RNG.uniform(0.08, 0.13)
+    place(x, sine(2637, 0.3, 0.12) * 0.25, at + 0.04)
+    return x
+
+
 SFX = {
     "click": (sfx_click, "button / UI click"),
     "tap": (sfx_tap, "soft tap, something lands"),
@@ -241,6 +264,8 @@ SFX = {
     "tick": (sfx_tick, "crisp mechanical key tick: a block snaps into place"),
     "blip": (sfx_blip, "tiny digital blips: a dot-matrix display boots up"),
     "whoomp": (sfx_whoomp, "low soft whoomp: pull-back or lock-in"),
+    "paper": (sfx_paper, "dry paper rustle: a label, sheet or photo lands on the desk"),
+    "typewriter": (sfx_typewriter, "old typewriter key strikes with a small bell"),
 }
 
 

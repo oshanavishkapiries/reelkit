@@ -2,6 +2,8 @@ import React from 'react';
 import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {C, DISPLAY, FONT, H, HAS_LOGO, HS, RF, STYLE, W} from './theme';
 import {Bg, Kicker, TechIcon} from './lib';
+import {DeskLight} from './desk-bg';
+import {PaperPatch} from './desk';
 import {THUMB} from '@gen/thumbnail';
 
 export {THUMB}; // script.json "thumbnail" settings: title, accent, kicker, subtitle, image, icons, logo, at
@@ -119,8 +121,20 @@ export const ThumbIcons: React.FC<{names?: string[]; size?: number}> = ({names =
 };
 
 // Soft feathered patch of the page colour behind the content, so text stays readable on textured backgrounds
-// (the archive letter). Does nothing on flat backgrounds.
+// (the archive letter). On the desk background: the lamp, and a torn parchment sheet behind the content.
+// Does nothing on flat backgrounds.
 export const ThumbScrim: React.FC = () => {
+  if ((STYLE.bg as any)?.kind === 'desk') {
+    const b = thumbBox();
+    return (
+      <>
+        <DeskLight />
+        <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
+          <PaperPatch w={Math.min(W * 0.92, b.boxW * 1.02)} h={b.boxH * 0.9} rotate={-1.2} />
+        </AbsoluteFill>
+      </>
+    );
+  }
   const textured = ['archive'].includes((STYLE.bg as any)?.kind);
   if (!textured) return null;
   return <AbsoluteFill style={{background: `radial-gradient(ellipse 62% 48% at 50% 50%, ${C.bg} 38%, ${C.bg}cc 62%, transparent 100%)`}} />;

@@ -8,6 +8,7 @@ import {ArcWipe, SoftWipe} from './motion';
 import {LineSweep} from './archive';
 import {CubeWipe} from './voxel';
 import {KeyWords} from './KeyWords';
+import {DeskLight} from './desk-bg';
 import {SCENES} from '@gen/scenes';
 
 // dashed outline of the platform safe area (ReelSafe composition only)
@@ -75,7 +76,8 @@ export const Main: React.FC<{showSafe?: boolean}> = ({showSafe}) => {
           </AbsoluteFill>
         );
       })}
-      {blurCut && SCENE_STARTS.slice(1).map((a, i) => <LineSweep key={`l${i}`} at={a - 0.4} />)}
+      {STYLE.bg?.kind === 'desk' && <DeskLight />}
+      {blurCut && STYLE.transition?.line !== false && SCENE_STARTS.slice(1).map((a, i) => <LineSweep key={`l${i}`} at={a - 0.4} />)}
       {STYLE.transition?.kind === 'voxel' && SCENE_STARTS.slice(1).map((a, i) => <CubeWipe key={`v${i}`} at={a - (STYLE.transition?.d ?? 0.9) / 2} d={STYLE.transition?.d ?? 0.9} reverse={i % 2 === 1} />)}
       {STYLE.transition?.kind === 'wipe' && SCENE_STARTS.slice(1).map((a, i) => <SoftWipe key={i} at={a - 0.55} dur={1.1} />)}
       <KeyWords />
