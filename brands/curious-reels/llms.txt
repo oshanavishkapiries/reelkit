@@ -1,0 +1,14 @@
+# Curious Reels
+> Short educational reels for curious minds.
+
+Curious Reels is a Facebook page that publishes short educational explainer videos (reels).
+
+## Brand marks
+- `logo.svg` / `logo.png`: the stacked logo (question-mark icon over the "Curious Reels" wordmark), transparent. Used as the outro logo.
+- `logo-banner.png`: the same mark laid out for a wide banner, transparent.
+- `icon.png`: the question-mark icon alone (navy question mark, yellow play triangle and dot), transparent. For avatars, watermarks and thumbnails.
+
+## Colours (from the logo)
+- Navy: the question mark and wordmark.
+- Yellow: the play triangle and the dot.
+The video's own colours and fonts come from its style; the logo keeps its own colours.

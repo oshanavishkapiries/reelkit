@@ -1,0 +1,6 @@
+{
+ "_doc": "A brand gives a video its outro logo: script.json \"brand\": \"curious-reels\". Colors and fonts come from the style (styles/<id>/theme.json). logo.svg wraps logo.png (transparent); logo-banner.png and icon.png are extra marks for thumbnails or scenes.",
+ "name": "Curious Reels",
+ "platform": "facebook",
+ "logo": "logo.svg"
+}
