@@ -1,6 +1,6 @@
 # reelkit tool library
 
-Everything a scene or a style can use, in one place: command-line tools (find photos, cut them out, look up logos, make sound and music), engine components (`@rk/lib`, `@rk/motion`, `@rk/archive`, `@rk/voxel`, `@rk/desk`) and theme features (backgrounds, transitions, captions, automatic sounds).
+Everything a scene or a style can use, in one place: command-line tools (find photos, cut them out, look up logos, make sound and music), engine components (`@rk/lib`, `@rk/motion`, `@rk/archive`, `@rk/voxel`, `@rk/desk`, `@rk/dossier`) and theme features (backgrounds, transitions, captions, automatic sounds).
 
 **Everything here works in every style.** A component's `made_for` only says which style it was first designed for; a new style may use any of them.
 
@@ -19,6 +19,7 @@ python3 tools/tools.py check                     # verify the registry against t
 |---|---|---|
 | `images` | `tools/images/images.py search / pick / sources` | free photos from Wikimedia Commons, Openverse, The Met, Pixabay, Unsplash, with credits in `assets/SOURCES.txt` |
 | `cutout` | `tools/images/images.py cutout` | remove a photo's background (local IS-Net model, CPU) |
+| `maps` | `tools/maps/maps.py find / presets / render` | political atlas maps drawn locally from Natural Earth (public domain): country groups in one colour with one label, for `<MapView>` |
 | `icons` | `tools/icons/icons.py` | find tech and brand logo names for `<TechIcon>` (Simple Icons, offline) |
 | `sfx` | `tools/sound/sound.py sfx` | the generated sound-effect library (`<Sfx>`, automatic scene and key sounds) |
 | `music` | `tools/sound/sound.py music` | a generated background-music loop in a mood |
@@ -32,6 +33,7 @@ Kits (import in scenes):
 | `archive` | `@rk/archive` | `CutoutPhoto`, `TapedPhoto`, `Montage`, `WordStack`, `TypeText`, `GhostWord`, `PenArrow`, `PenCircle`, `LineSweep` |
 | `voxel` | `@rk/voxel` | `VoxelGrid`, `Cube`, `CubeSvg`, `DotMatrixText`, `matrixDots`, `Headline`, `ClipReveal`, `IndexTag`, `CountUp`, `Hairline`, `Backdrop`, `Drift` |
 | `desk` | `@rk/desk` | `Surface`, `Sheet`, `PaperPatch`, `PaperCard`, `PaperStrip`, `NameTag`, `Plaque`, `Year`, `Ribbon`, `Polaroid`, `PinBoard`, `Ticket`, `Envelope`, `Book` |
+| `dossier` | `@rk/dossier` | `Camera`, `SpecSheet`, `Divider`, `NameBlock`, `SheetYear`, `StatBar`, `LineArt`, `Tint`, `Callout`, `Measure`, `Checklist`, `Flag`, `Caption`, `Footage`, `ArchiveScreen`, `FullPhoto`, `TitleBoxes`, `TypedFill`, `DocPage`, `Print`, `RecordTable`, `Clipping`, `OldTV`, `MapView`, `MapArrow`, `MapPin`, `MapLabel` |
 
 The full list with descriptions is `tools/index.json` (`tools.py list`).
 

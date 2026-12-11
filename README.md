@@ -114,6 +114,7 @@ reelkit ships two styles:
 | `archive-mono` | vintage documentary reel for history and biography: black-and-white photos on a faded typed-letter page, the subject cut out and breaking out of a grey frame, taped photos and fast montages, a few spoken words stacked in very different sizes, typewriter lines, pen circles and arrows, blur cuts (built with the `@rk/archive` kit) |
 | `beetlecode` | motion-graphic-heavy engineered brand film: white canvas with a faint dot grid and full-ink scenes, monochrome plus one signal red, Roboto only, matte isometric voxel cubes snapping onto a grid, 5x7 dot-matrix lettering that boots up, word-by-word kinetic text, tickers, odometer stats, block-wave transitions; supports seamless loops (built with the `@rk/voxel` kit) |
 | `sepia-desk` | warm vintage storytelling from above a desk under one lamp: dark wood, aged parchment, plaster and felt surfaces, spotlight vignette and grain, torn and burnt paper labels in a bold serif, an enamel plaque, big red italic years, sepia polaroids, clippings pinned with red string, tickets, an opening book, typewriter lines with one red word, blur cuts (built with the `@rk/desk` kit) |
+| `dossier` | cold-war documentary file on a warm oak desk: blueprint spec sheets with growing blue data bars, photos drawn as technical line art with red marker callouts and red-tinted parts, painted atlas maps with thick chevron arrows (drawn locally from Natural Earth by `tools/maps`), archival footage framed on black with flag captions, secret typed documents, pink record tables, newspaper clipping piles, caps title boxes, a camera that never stands still (built with the `@rk/dossier` kit) |
 
 Scenes only use semantic colours (`C.text`, `C.accent`, `C.surface`, …) and the shared components, so scenes keep working if you add another style later.
 
@@ -191,6 +192,7 @@ reelkit/
     src/voxel.tsx          voxel kit (beetlecode): VoxelGrid, Cube, DotMatrixText, Headline, ClipReveal, CountUp, …
     src/desk.tsx           desk kit (sepia-desk): PaperStrip, Plaque, Year, Polaroid, PinBoard, Book, …
     src/desk-bg.tsx        sepia-desk surfaces (wood, parchment, plaster, felt) and the lamp overlay
+    src/dossier.tsx        dossier kit (dossier): Camera, SpecSheet, StatBar, LineArt, Callout, MapView, MapArrow, ArchiveScreen, …
     src/theme.ts           colours, fonts, size, safe area (from the style, platform and voice)
     src/Main.tsx           background, voice-over, scene windows, key phrases, logo outro
     platforms.json         platform sizes, safe areas, length caps

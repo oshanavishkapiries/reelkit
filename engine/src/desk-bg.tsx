@@ -9,7 +9,9 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {FPS, H, SCENE_STARTS, STYLE, W} from './theme';
 
 export type SurfaceKind = 'wood' | 'paper' | 'wall' | 'felt';
-const BG = (STYLE.bg ?? {}) as {kind?: string; surface?: SurfaceKind; light?: number; grain?: number; drift?: number; warm?: string};
+// bg.wood = base colour of the wood planks (default dark walnut #4f331d; lighter = warmer oak);
+// bg.planks = false draws one smooth tabletop (grain only, no plank seams)
+const BG = (STYLE.bg ?? {}) as {kind?: string; surface?: SurfaceKind; light?: number; grain?: number; drift?: number; warm?: string; wood?: string; planks?: boolean};
 
 // small deterministic random
 const rnd = (i: number) => {
@@ -36,9 +38,9 @@ const Wood: React.FC<{seed: number}> = ({seed}) => {
   const ph = 190 * u; // plank height
   const n = Math.ceil(H / ph) + 1;
   return (
-    <AbsoluteFill style={{background: '#4f331d'}}>
+    <AbsoluteFill style={{background: BG.wood ?? '#4f331d'}}>
       {/* planks: each its own tint, a dark seam under it, a faint lit edge on top; butt joints offset */}
-      {Array.from({length: n}, (_, i) => {
+      {BG.planks !== false && Array.from({length: n}, (_, i) => {
         const r = rnd(i + seed * 13);
         const joint = (0.15 + rnd(i * 3 + seed) * 0.7) * W;
         return (

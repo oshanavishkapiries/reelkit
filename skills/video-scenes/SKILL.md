@@ -71,6 +71,8 @@ import {At, Title, Text, Chip, Card, IconBadge, DB, Flow, Mover, Meter, Ring, Ph
 // import {VoxelGrid, Cube, DotMatrixText, Headline, ClipReveal, IndexTag, CountUp, Hairline, Backdrop, Drift, U} from '@rk/voxel';
 // desk kit (vintage desk props: surfaces, torn paper labels, plaque, red years, polaroids, pin board, book), for sepia-desk:
 // import {Surface, Sheet, PaperStrip, NameTag, Plaque, Year, Ribbon, Polaroid, PinBoard, Ticket, Envelope, Book, U} from '@rk/desk';
+// dossier kit (spec sheets, line art, red callouts, maps, archive screens, documents, clippings), for dossier:
+// import {Camera, SpecSheet, NameBlock, StatBar, LineArt, Tint, Callout, Checklist, ArchiveScreen, FullPhoto, TitleBoxes, DocPage, Print, RecordTable, Clipping, MapView, MapArrow, MapPin, U} from '@rk/dossier';
 
 export const S2: React.FC = () => {
   const t = useT();                 // absolute time in seconds
@@ -123,6 +125,14 @@ export const S2: React.FC = () => {
 - `PaperStrip` (torn, burnt paper caption, words appear as spoken, red `accent` words), `NameTag`, `Plaque` (black enamel, gold rim), `Year` (red italic serif; `paper`, `circle`), `Ticket` (year writes on), `Ribbon` (curved banner).
 - `Polaroid` (sepia print, caption, paper clip), `PinBoard` (clippings with red pins and string). Pair with archive `TypeText accent={[...]}` and `CutoutPhoto frame="none"`.
 - Read `engine/src/desk.tsx` for props. Every object takes `at` (a `cue()`) and most take `out`.
+
+**Dossier kit** (`@rk/dossier`): documentary files on a desk, required by Dossier and usable anywhere (a `MapView`, `StatBar` or `ArchiveScreen` works in any style).
+- `Camera` (eased pan/zoom keys + drift round a scene), `SpecSheet` (angled white sheet with title and blue panel), `NameBlock`, `SheetYear`, `StatBar` (growing data bar, `hot` = red end), `Divider`.
+- `LineArt` (a cutout photo drawn as technical line art in code), `Tint` (red glow on a part), `Callout` (red handwritten caps + curved arrow), `Measure`, `Checklist` (red ticks), `Flag`.
+- `FullPhoto`, `TitleBoxes` (caps lines on grey boxes), `ArchiveScreen` / `Footage` / `Caption` (toned archive frames on black with a flag caption), `OldTV`.
+- `DocPage` + `Print` (typed file in a manila folder with a photo on it), `RecordTable` (pink typed table, red underlines), `Clipping` (newspaper clipping), `TypedFill`.
+- `MapView` + `MapArrow` / `MapPin` / `MapLabel`: maps drawn by `python3 tools/maps/maps.py render <slug> <name> --bbox W,S,E,N --group "ussr;accent;LABEL"`, imported as `import M from '@project/assets/maps/<name>.json'`.
+- Read `engine/src/dossier.tsx` for props. Every object takes `at` (a `cue()`) and most take `out`.
 
 **Hand-drawn annotations** (`Arrow`, `Circled`, `Underline`): they draw themselves in from time `a`.
 - `<Arrow t={t} a={a} x1 y1 x2 y2 />`, `<Circled t={t} a={a}>…number…</Circled>`, `<Underline t={t} a={a} w={300} />`.
