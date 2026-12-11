@@ -19,6 +19,16 @@ def main():
         rk.die("usage: check_script.py <slug>")
     d, s = rk.project(sys.argv[1])
     f = rk.fmt(s)
+    if not rk.narrated(s):
+        tm = rk.timeline_timing(s)
+        print(f"{s.get('title')}  ·  {f['platform']} {f['aspect']}  ·  no narration (music and sound effects)")
+        for sc, x in zip(tm["scenes"], s["scenes"]):
+            print(f"  S{sc['scene']:<2} {sc['start']:6.2f}s +{sc['duration']:5.2f}s  {(x.get('text') or '')[:70]}")
+        print(f"\ntotal {tm['total']:.2f}s, platform cap {f['max_seconds']}s")
+        if tm["total"] > f["max_seconds"]:
+            rk.die("over the platform cap: shorten scenes")
+        print("script OK. Next: the video-scenes skill (skills/video-scenes); no voice-over step.")
+        return
     v = s.get("voice", {})
     rate = rk.WPS * v.get("speed", 1.0)
     errors, warns = [], []

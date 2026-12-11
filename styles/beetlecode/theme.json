@@ -1,0 +1,31 @@
+{
+ "id": "beetlecode",
+ "colors": {
+  "bg": "#FFFFFF",
+  "text": "#090A0F",
+  "sub": "#475569",
+  "muted": "#64748B",
+  "dim": "#E2E8F0",
+  "accent": "#FA0913",
+  "onAccent": "#FFFFFF",
+  "surface": "#F4F5F7",
+  "line": "rgba(0,0,0,0.08)"
+ },
+ "fonts": {
+  "display": {"family": "Roboto", "weights": ["300", "400", "500", "700"], "scale": 1.0},
+  "ui": {"family": "Roboto", "weights": ["400", "500", "700"], "scale": 1.0}
+ },
+ "bg": {"kind": "paper", "dot": "rgba(226,232,240,0.55)", "grid": 24, "r": 2.2},
+ "title": {"uppercase": false, "glow": false, "weight": 500},
+ "keywords": {"kind": "none", "y": 0.62, "size": 72, "hold": 2.2},
+ "transition": {"kind": "voxel", "d": 0.9, "fade_in": false},
+ "card": {
+  "shadow": "0 18px 36px -16px rgba(9,10,15,0.18), 0 2px 6px rgba(9,10,15,0.05)",
+  "shadowBig": "0 30px 60px -22px rgba(9,10,15,0.22), 0 6px 14px rgba(9,10,15,0.06)"
+ },
+ "db": {"edge": "#CBD3DF", "mid": "#E2E8F0", "top": "#F4F5F7", "stroke": "#090A0F"},
+ "motion": {"speed": 1.0},
+ "logo_width": 720,
+ "sfx": {"scene": "swipe", "key": null, "scene_lead": 0.4},
+ "voxel": {"soft": "#94A3B8", "shadow": "rgba(9,10,15,0.13)", "tracking": "0.12em"}
+}

@@ -2,7 +2,7 @@
 // platform format and its voice timing, through files that sync.py writes into
 // <project>/build/gen. Do not edit those by hand: re-run sync.
 import {DISPLAY, STYLE, UI} from '@gen/style';
-import {FORMAT, SOUND, HAS_AUDIO as AUDIO, LOGO, LOGO_AT as LOGO_S, SCENE_STARTS as STARTS, TOTAL as TOTAL_S} from '@gen/timing';
+import {BPM as BPM_, FORMAT, SOUND, HAS_AUDIO as AUDIO, LOGO, LOGO_AT as LOGO_S, SCENE_STARTS as STARTS, TOTAL as TOTAL_S} from '@gen/timing';
 
 export {DISPLAY, UI, STYLE};
 export const FONT = UI; // technical/UI layer: labels, chips, queries, phone screens, charts
@@ -48,3 +48,8 @@ export const HAS_AUDIO: boolean = AUDIO;
 export const HAS_LOGO: boolean = LOGO;
 
 export {SOUND}; // background music + sound-effect settings from script.json "audio"
+
+// Music tempo (script.json "tempo": {"bpm"}) for videos without narration: time animations on beats.
+export const BPM: number = BPM_ || 120;
+export const BEAT = 60 / BPM; // seconds per beat
+export const beat = (n: number, from = 0) => from + n * BEAT; // time of beat n after `from`

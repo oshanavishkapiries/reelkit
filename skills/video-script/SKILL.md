@@ -75,6 +75,8 @@ Optional fields:
 - `"brand": "<name>"` plus `"outro": {"seconds": 3}` ends the video on `brands/<name>/logo.svg`. Use `"outro": {"at": {"say": "phrase"}}` to start the logo on a spoken phrase.
 - `projects/<slug>/assets/logo.svg` also works as the logo.
 
+**No narration (music and sound effects only).** If the user wants no voice-over, set `"narration": false` and give every scene its length: `"seconds": 4` or, timed to the music, `"bars": 2` with `"tempo": {"bpm": 120, "beats_per_bar": 4}`. The scene `text` then describes what is on screen (it is not spoken), keys are not used, and there is no video-voice step. Generate the music at the same tempo and length (`sound.py music <slug> --bpm 120 --bars <total bars>`). In scenes, time everything with `beat(n, sceneStart)` from `@rk/theme` instead of `cue()`.
+
 ## 4. Check and approve
 
 `python3 skills/video-script/scripts/check_script.py <slug>` reports words and seconds per scene, the estimated total against the target and the platform cap, and broken keys. Fix every `FIX:` line.

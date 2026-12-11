@@ -196,6 +196,33 @@ def sfx_impact():
     return x
 
 
+def sfx_tick():
+    """crisp mechanical key tick: a cube snapping into place"""
+    x = np.zeros(int(SR * 0.08))
+    place(x, highpass(noise(0.006), 3000) * env(int(SR * 0.006), 0.0003, 0.0015) * 0.7, 0)
+    place(x, sine(3400, 0.03, 0.004, 0.0003) * 0.35, 0.0)
+    place(x, sine(1200, 0.05, 0.008, 0.0003) * 0.3, 0.002)
+    return x
+
+
+def sfx_blip():
+    """tiny digital blip: a dot-matrix display booting"""
+    x = np.zeros(int(SR * 0.5))
+    for i, f in enumerate((1760, 2093, 1568, 2349, 1976)):
+        t = t_(0.035)
+        place(x, np.sign(np.sin(2 * np.pi * f * t)) * 0.18 * env(len(t), 0.001, 0.012), i * 0.055)
+    return lowpass(x, 6000)
+
+
+def sfx_whoomp():
+    """low soft whoomp: a pull-back or a big lock-in"""
+    sec = 0.9
+    p = np.linspace(0, 1, int(SR * sec))
+    bell = np.sin(np.pi * np.minimum(p * 1.6, 1)) ** 2 * np.exp(-p * 2.2)
+    f = np.linspace(70, 38, len(p))
+    return lowpass(noise(sec), 220 + 500 * bell) * bell * 0.9 + sine(f, sec, 0.3, 0.04) * 0.7
+
+
 SFX = {
     "click": (sfx_click, "button / UI click"),
     "tap": (sfx_tap, "soft tap, something lands"),
@@ -211,6 +238,9 @@ SFX = {
     "toggle": (sfx_toggle, "switch toggled on"),
     "notify": (sfx_notify, "two-note notification"),
     "impact": (sfx_impact, "deep hit for a big statement"),
+    "tick": (sfx_tick, "crisp mechanical key tick: a block snaps into place"),
+    "blip": (sfx_blip, "tiny digital blips: a dot-matrix display boots up"),
+    "whoomp": (sfx_whoomp, "low soft whoomp: pull-back or lock-in"),
 }
 
 

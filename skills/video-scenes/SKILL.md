@@ -67,6 +67,8 @@ import {At, Title, Text, Chip, Card, IconBadge, DB, Flow, Mover, Meter, Ring, Ph
 // import {KineticText, Bubble, Connector, Tile, ImageCard, Bullet, LocalGrid, BlurOut, U} from '@rk/motion';
 // archive kit (cut-out and taped photos, montages, word stacks, typewriter, pen marks), for archive-mono:
 // import {CutoutPhoto, TapedPhoto, Montage, WordStack, TypeText, GhostWord, PenArrow, PenCircle, LineSweep, U} from '@rk/archive';
+// voxel kit (isometric cubes, dot-matrix lettering, clip-wipe reveals, index tags, count-ups), for beetlecode:
+// import {VoxelGrid, Cube, DotMatrixText, Headline, ClipReveal, IndexTag, CountUp, Hairline, Backdrop, Drift, U} from '@rk/voxel';
 
 export const S2: React.FC = () => {
   const t = useT();                 // absolute time in seconds
@@ -84,6 +86,7 @@ export const S2: React.FC = () => {
 - Use `cue('spoken words')` instead of seconds. For a later repeat, use `cue(phrase, after)`.
 - `ease(t, a, d)` eases from 0 to 1, `pop(t, a)` is a spring, and `win(t, a, b)` fades in at `a` and out at `b`.
 - Scene `n` starts at the start of its voice chunk. The engine cross-fades scenes.
+- **No narration** (`"narration": false`): there are no spoken words, so `cue()` has nothing to find. Time on the music instead: `beat(n, SCENE_STARTS[i])` (`BEAT` = seconds per beat, from script.json `tempo.bpm`), and let the sound effects carry the rhythm.
 
 **Layout**
 - `<At x y o s r>` centres its children on (x, y).
@@ -107,6 +110,11 @@ export const S2: React.FC = () => {
 - `CutoutPhoto` (background-removed subject standing in a grey rect or circle frame, head breaking out above it), `TapedPhoto` (taped corners, optional handwritten `sign`), `Montage` (hard cuts between photos on cues, text over them as children).
 - `WordStack` (a few spoken words stacked in very different sizes: `"[small box] / *bold* / at **huge**"`, `_cond_`), `TypeText` (typewriter with cursor), `GhostWord` (giant faded word behind), `PenCircle`, `PenArrow`, `LineSweep`.
 - Read `engine/src/archive.tsx` for props. Every object takes `at` (a `cue()`) and most take `out` (blurs away).
+
+**Voxel kit** (`@rk/voxel`): the engineered brand-film look, required by BeetleCode and usable anywhere (a `VoxelGrid` chart or a `CountUp` works in any style).
+- `VoxelGrid` (isometric cubes snapping onto a grid; `platform(n)`, `hold` + `first` for a hero cube), `Cube`, `CubeSvg`, `DotMatrixText` (5x7 dot lettering that boots up; `matrixDots()` for custom dot animation).
+- `Headline` (stacked lines wiping up), `ClipReveal` (clip-path wipe from the bottom + 1.12 -> 1 scale), `IndexTag` (`//001 LABEL`), `CountUp`, `Hairline`, `Backdrop` (full-frame ink panel), `Drift` (slow camera).
+- Read `engine/src/voxel.tsx` for props. Every object takes `at` (a `cue()`) and most take `out`.
 
 **Hand-drawn annotations** (`Arrow`, `Circled`, `Underline`): they draw themselves in from time `a`.
 - `<Arrow t={t} a={a} x1 y1 x2 y2 />`, `<Circled t={t} a={a}>…number…</Circled>`, `<Underline t={t} a={a} w={300} />`.

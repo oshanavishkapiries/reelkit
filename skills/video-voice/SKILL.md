@@ -15,6 +15,8 @@ Records `projects/<slug>/voice/`:
 Everything runs on the local CPU and takes about 30–60 s per minute of speech.
 The reelkit root is two folders up from this skill's directory. Run scripts from there.
 
+Skip this step when script.json has `"narration": false` (a music-and-effects video).
+
 ## Run
 
 ```

@@ -203,8 +203,32 @@ def draft_timing(script):
     return {"voice": "draft", "total": round(speech_end + pad, 2), "speech_end": round(speech_end, 2), "scenes": scenes}, words
 
 
+def narrated(script):
+    """False when the video has no voice-over: script.json "narration": false (music and sound effects only)."""
+    return script.get("narration", True) is not False
+
+
+def timeline_timing(script):
+    """Timing of a video without narration: each scene lasts its "seconds" (or "bars" of the script's
+    "tempo": {"bpm": 120, "beats_per_bar": 4}). Final, not a draft."""
+    tempo = script.get("tempo") or {}
+    bar = 60.0 / tempo.get("bpm", 120) * tempo.get("beats_per_bar", 4)
+    t, scenes = 0.0, []
+    for i, sc in enumerate(script["scenes"], 1):
+        sc = sc if isinstance(sc, dict) else {}
+        dur = float(sc["seconds"]) if "seconds" in sc else float(sc["bars"]) * bar if "bars" in sc else None
+        if dur is None:
+            die(f'narration is off: give scene {i} "seconds" (or "bars") in script.json')
+        scenes.append({"scene": i, "start": round(t, 3), "duration": round(dur, 3)})
+        t += dur
+    return {"voice": "none", "total": round(t, 3), "speech_end": round(t, 3), "scenes": scenes}
+
+
 def voice_state(d, script):
-    """Returns (timing, words, real). real=False means draft timing (no voice-over yet or stale)."""
+    """Returns (timing, words, real). real=False means draft timing (no voice-over yet or stale).
+    Without narration the timing comes from the scenes' seconds and is final (real=True, no words)."""
+    if not narrated(script):
+        return timeline_timing(script), [], True
     vd = d / "voice"
     if (vd / "voice_timing.json").exists() and (vd / "words.json").exists() and (vd / "vo.wav").exists():
         timing = read_json(vd / "voice_timing.json")
@@ -357,7 +381,8 @@ def sync(slug, quiet=False, strict=False):
     if (d / "assets").exists():
         shutil.copytree(d / "assets", pub, dirs_exist_ok=True)
     audio = sound_config(s, d, pub, st)
-    if real:
+    vo = real and narrated(s)  # a voice-over to play (none when narration is off)
+    if vo:
         shutil.copy(d / "voice" / "vo.wav", pub / "vo.wav")
     if logo:
         shutil.copy(logo, pub / "logo.svg")
@@ -379,7 +404,8 @@ def sync(slug, quiet=False, strict=False):
         + f"export const SCENE_STARTS = {ts(starts)};\n"
         + f"export const TOTAL = {total};\n"
         + f"export const LOGO_AT = {round(logo_at, 2)};\n"
-        + f"export const HAS_AUDIO = {ts(real)};\n"
+        + f"export const HAS_AUDIO = {ts(vo)};\n"
+        + f"export const BPM = {ts((s.get('tempo') or {}).get('bpm', 0))};\n"
         + f"export const LOGO = {ts(bool(logo))};\n"
         + f"export const DRAFT = {ts(not real)};\n"
         + f"export const SOUND = {ts(audio)};\n",
@@ -402,7 +428,7 @@ def sync(slug, quiet=False, strict=False):
         if not p.exists() or p.read_text(encoding="utf-8") != text:  # untouched files don't trigger a Studio reload
             p.write_text(text, encoding="utf-8")
     if not quiet:
-        say(f"{f['platform']} {f['width']}x{f['height']} · style {st['id']} · {'voice-over' if real else 'DRAFT timing (no voice yet)'}")
+        say(f"{f['platform']} {f['width']}x{f['height']} · style {st['id']} · {('voice-over' if vo else 'no narration: scene seconds') if real else 'DRAFT timing (no voice yet)'}")
         say(f"total {total:.2f}s (cap {f['max_seconds']}s) · scenes at {starts}" + (f" · logo at {logo_at:.2f}s" if logo else ""))
         missing = [f"S{i}" for i in range(1, len(starts) + 1) if not (d / "scenes" / f"S{i}.tsx").exists()]
         if missing:

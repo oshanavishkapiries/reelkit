@@ -112,6 +112,7 @@ reelkit ships two styles:
 |---|---|
 | `clean-light` (default) | flat light-grey page, real logos in white bubbles and tiles on soft shadows, hubs with drawn connectors, screenshot cards, and the whole voice-over as word-by-word kinetic text with bold key words (built with the `@rk/motion` kit) |
 | `archive-mono` | vintage documentary reel for history and biography: black-and-white photos on a faded typed-letter page, the subject cut out and breaking out of a grey frame, taped photos and fast montages, a few spoken words stacked in very different sizes, typewriter lines, pen circles and arrows, blur cuts (built with the `@rk/archive` kit) |
+| `beetlecode` | motion-graphic-heavy engineered brand film: white canvas with a faint dot grid and full-ink scenes, monochrome plus one signal red, Roboto only, matte isometric voxel cubes snapping onto a grid, 5x7 dot-matrix lettering that boots up, word-by-word kinetic text, tickers, odometer stats, block-wave transitions; supports seamless loops (built with the `@rk/voxel` kit) |
 
 Scenes only use semantic colours (`C.text`, `C.accent`, `C.surface`, …) and the shared components, so scenes keep working if you add another style later.
 
@@ -186,6 +187,7 @@ reelkit/
     src/motion.tsx         motion kit (clean-light): KineticText, Bubble, Connector, Tile, ImageCard, …
     src/thumbnail.tsx      thumbnail kit: ThumbTitle, ThumbImage, ThumbIcons, ThumbLogo, DefaultThumbnail
     src/archive.tsx        archive kit (archive-mono): CutoutPhoto, TapedPhoto, Montage, WordStack, TypeText, …
+    src/voxel.tsx          voxel kit (beetlecode): VoxelGrid, Cube, DotMatrixText, Headline, ClipReveal, CountUp, …
     src/theme.ts           colours, fonts, size, safe area (from the style, platform and voice)
     src/Main.tsx           background, voice-over, scene windows, key phrases, logo outro
     platforms.json         platform sizes, safe areas, length caps

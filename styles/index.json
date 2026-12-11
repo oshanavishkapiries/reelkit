@@ -45,6 +45,27 @@
     "sfx",
     "music"
    ]
+  },
+  {
+   "id": "beetlecode",
+   "name": "BeetleCode",
+   "path": "beetlecode",
+   "summary": "Motion-graphic-heavy engineered brand film: white canvas with a faint dot grid and full-ink scenes, monochrome plus one signal red, Roboto only, isometric voxel cubes that rain in and keep rippling, 5x7 dot-matrix lettering, word-by-word kinetic text, tickers, odometer stats and block-wave transitions. Built with the @rk/voxel kit.",
+   "best_for": [
+    "brand and company films",
+    "studio or agency showreels",
+    "product launches with a calm, precise tone",
+    "looping website hero videos"
+   ],
+   "kits": [
+    "lib",
+    "voxel"
+   ],
+   "tools": [
+    "sfx",
+    "music",
+    "icons"
+   ]
   }
  ]
 }

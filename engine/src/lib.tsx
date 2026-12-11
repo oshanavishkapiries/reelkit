@@ -170,10 +170,10 @@ export const Bg: React.FC = () => {
   if (bg.kind === 'plain') return <AbsoluteFill style={{background: C.bg}} />; // flat canvas, nothing else
   if (bg.kind === 'archive') return <ArchivePaper />; // old typed letter on grey paper (archive-bg.tsx)
   if (bg.kind === 'paper') {
-    // flat light paper with a faint dot grid
+    // flat light paper with a faint dot grid (dot = colour, grid = spacing px, r = dot radius px)
     return (
       <AbsoluteFill style={{background: C.bg}}>
-        <AbsoluteFill style={{backgroundImage: `radial-gradient(${bg.dot ?? 'rgba(0,0,0,0.07)'} 2px, transparent 2px)`, backgroundSize: `${bg.grid ?? 48}px ${bg.grid ?? 48}px`}} />
+        <AbsoluteFill style={{backgroundImage: `radial-gradient(${bg.dot ?? 'rgba(0,0,0,0.07)'} ${bg.r ?? 2}px, transparent ${(bg.r ?? 2) + 0.5}px)`, backgroundSize: `${bg.grid ?? 48}px ${bg.grid ?? 48}px`}} />
       </AbsoluteFill>
     );
   }

@@ -39,6 +39,8 @@ def main():
     if not a.slug:
         ap.error("slug is required")
     d, s = rk.project(a.slug)
+    if not rk.narrated(s):
+        rk.die("narration is off in script.json (\"narration\": false): this video has no voice-over. Remove that line to add one.")
     vd = d / "voice"
     vd.mkdir(exist_ok=True)
 

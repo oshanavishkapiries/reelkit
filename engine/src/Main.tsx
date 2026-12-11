@@ -6,6 +6,7 @@ import {WORDS} from '@gen/words';
 import {KEYS} from '@gen/keys';
 import {ArcWipe, SoftWipe} from './motion';
 import {LineSweep} from './archive';
+import {CubeWipe} from './voxel';
 import {KeyWords} from './KeyWords';
 import {SCENES} from '@gen/scenes';
 
@@ -69,12 +70,13 @@ export const Main: React.FC<{showSafe?: boolean}> = ({showSafe}) => {
         if (t < a - 0.05 || t > b + 0.05) return null;
         const bl = blurCut ? Math.max(ease(t, b - 0.42, 0.42), i > 0 ? 1 - ease(t, a - 0.05, 0.35) : 0) : 0;
         return (
-          <AbsoluteFill key={i} style={{opacity: win(t, a, b, 0.3), filter: bl > 0.01 ? `blur(${bl * 26 * Math.min(W, H) / 1080}px)` : undefined}}>
+          <AbsoluteFill key={i} style={{opacity: i === 0 && STYLE.transition?.fade_in === false ? 1 - ease(t, b - 0.3, 0.3) : win(t, a, b, 0.3), filter: bl > 0.01 ? `blur(${bl * 26 * Math.min(W, H) / 1080}px)` : undefined}}>
             <S />
           </AbsoluteFill>
         );
       })}
       {blurCut && SCENE_STARTS.slice(1).map((a, i) => <LineSweep key={`l${i}`} at={a - 0.4} />)}
+      {STYLE.transition?.kind === 'voxel' && SCENE_STARTS.slice(1).map((a, i) => <CubeWipe key={`v${i}`} at={a - (STYLE.transition?.d ?? 0.9) / 2} d={STYLE.transition?.d ?? 0.9} reverse={i % 2 === 1} />)}
       {STYLE.transition?.kind === 'wipe' && SCENE_STARTS.slice(1).map((a, i) => <SoftWipe key={i} at={a - 0.55} dur={1.1} />)}
       <KeyWords />
       <Outro />
