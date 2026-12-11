@@ -130,7 +130,7 @@ export const ThumbScrim: React.FC = () => {
       <>
         <DeskLight />
         <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
-          <PaperPatch w={Math.min(W * 0.92, b.boxW * 1.02)} h={b.boxH * 0.9} rotate={-1.2} />
+          <PaperPatch w={Math.min(W * 0.92, b.boxW * 1.02)} h={Math.min(H * 0.94, b.boxH * (HAS_LOGO && THUMB.logo ? 1.06 : 0.9))} rotate={-1.2} />
         </AbsoluteFill>
       </>
     );

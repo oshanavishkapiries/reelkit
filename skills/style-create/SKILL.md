@@ -110,6 +110,7 @@ Make three lists: **reuse as is**, **reuse with a theme value** (for example a b
 | `db` | `{"edge","mid","top","stroke"}` colours of the `DB` cylinder |
 | `motion` | `{"speed": 1.0}`: global tempo of `ease`/`pop` (>1 snappier) |
 | `logo_width` | outro logo width in px |
+| `logo_card` | optional: `"paper"` puts the outro logo on a torn parchment card (for dark backgrounds) |
 | `sfx` | `{"scene": "swell", "scene_lead": 0.78, "key": null}` automatic sounds (names from `sound.py sfx --list`) |
 | `photo` | optional: `{"mono": true, "contrast": 1.08, "frameTop", "frameBottom"}` (archive kit) |
 | `rough` | optional: hand-drawn look for lib components (`roughness`, `hachureGap`, …). Omit for clean shapes |

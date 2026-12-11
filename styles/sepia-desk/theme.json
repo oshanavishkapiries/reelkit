@@ -27,5 +27,6 @@
  "db": {"edge": "#8a6f50", "mid": "#c9b089", "top": "#ead7ad", "stroke": "#2a1a0e"},
  "motion": {"speed": 0.9},
  "logo_width": 560,
+ "logo_card": "paper",
  "sfx": {"scene": "whoosh", "key": null, "scene_lead": 0.3}
 }

@@ -9,6 +9,7 @@ import {LineSweep} from './archive';
 import {CubeWipe} from './voxel';
 import {KeyWords} from './KeyWords';
 import {DeskLight} from './desk-bg';
+import {PaperCard} from './desk';
 import {SCENES} from '@gen/scenes';
 
 // dashed outline of the platform safe area (ReelSafe composition only)
@@ -16,14 +17,22 @@ const SafeGuide: React.FC = () => (
   <div style={{position: 'absolute', left: SA.x, top: SA.y, width: SA.w, height: SA.h, outline: '3px dashed #22c55e'}} />
 );
 
-// the video ends on just the centered logo (only when the project has one)
+// the video ends on just the centered logo (only when the project has one). theme "logo_card": "paper"
+// puts it on a torn parchment card, so a dark logo stays readable on a dark background.
 const Outro: React.FC = () => {
   const t = useT();
+  const [, loaded] = React.useState(0); // re-render once the logo has loaded so the card measures its real size
   const o = ease(t, LOGO_AT, 0.6);
   if (!HAS_LOGO || o <= 0) return null;
   return (
     <At x={W / 2} y={H / 2} o={o} s={0.9 + 0.1 * pop(t, LOGO_AT)}>
-      <Img src={staticFile('logo.svg')} style={{width: STYLE.logo_width ?? Math.min(W, H) * 0.6}} />
+      {STYLE.logo_card === 'paper' ? (
+        <PaperCard tone="cream" burnt={false} pad={70} rotate={-1.5} seed={4}>
+          <Img src={staticFile('logo.svg')} onLoad={() => loaded((k) => k + 1)} style={{display: 'block', width: STYLE.logo_width ?? Math.min(W, H) * 0.6}} />
+        </PaperCard>
+      ) : (
+        <Img src={staticFile('logo.svg')} style={{width: STYLE.logo_width ?? Math.min(W, H) * 0.6}} />
+      )}
     </At>
   );
 };

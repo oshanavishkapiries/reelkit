@@ -224,16 +224,20 @@ export const Year: React.FC<{text: string; at: number; out?: number; size?: numb
   );
 };
 
-// paper sized to its children
-const PaperOn: React.FC<{seed?: number; tone?: Tone; burnt?: boolean; children: React.ReactNode}> = ({seed = 1, tone = 'aged', burnt = true, children}) => {
+// Torn paper sized to its children (no motion): a card behind a logo, a word or a small picture.
+// `pad` = paper margin round the children in px; `rotate` in degrees.
+export const PaperCard: React.FC<{seed?: number; tone?: Tone; burnt?: boolean; pad?: number; rotate?: number; children: React.ReactNode}> = ({
+  seed = 1, tone = 'aged', burnt = true, pad = 0, rotate = 0, children,
+}) => {
   const [ref, b] = useBox();
   return (
-    <div style={{position: 'relative', display: 'inline-block'}}>
+    <div style={{position: 'relative', display: 'inline-block', transform: rotate ? `rotate(${rotate}deg)` : undefined}}>
       {b && <PaperShape w={b.w} h={b.h} seed={seed} amp={10} tone={tone} burnt={burnt} />}
-      <div ref={ref} style={{position: 'relative'}}>{children}</div>
+      <div ref={ref} style={{position: 'relative', padding: pad * U}}>{children}</div>
     </div>
   );
 };
+const PaperOn = PaperCard;
 
 // Curved cream ribbon banner with a short phrase along it (a verdict: "then ignored it"). Unrolls from
 // the middle. `bend` = how much it arches (0-0.3).

@@ -31,7 +31,7 @@ Kits (import in scenes):
 | `motion` | `@rk/motion` | `KineticText`, `Bubble`, `Connector`, `Tile`, `ImageCard`, `Bullet`, `LocalGrid`, `BlurOut`, … |
 | `archive` | `@rk/archive` | `CutoutPhoto`, `TapedPhoto`, `Montage`, `WordStack`, `TypeText`, `GhostWord`, `PenArrow`, `PenCircle`, `LineSweep` |
 | `voxel` | `@rk/voxel` | `VoxelGrid`, `Cube`, `CubeSvg`, `DotMatrixText`, `matrixDots`, `Headline`, `ClipReveal`, `IndexTag`, `CountUp`, `Hairline`, `Backdrop`, `Drift` |
-| `desk` | `@rk/desk` | `Surface`, `Sheet`, `PaperPatch`, `PaperStrip`, `NameTag`, `Plaque`, `Year`, `Ribbon`, `Polaroid`, `PinBoard`, `Ticket`, `Envelope`, `Book` |
+| `desk` | `@rk/desk` | `Surface`, `Sheet`, `PaperPatch`, `PaperCard`, `PaperStrip`, `NameTag`, `Plaque`, `Year`, `Ribbon`, `Polaroid`, `PinBoard`, `Ticket`, `Envelope`, `Book` |
 
 The full list with descriptions is `tools/index.json` (`tools.py list`).
 
