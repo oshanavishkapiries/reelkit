@@ -9,7 +9,7 @@
 // text colours); sizes are px for a 1080 px short side, scaled by U. Every timed object takes `at`
 // (from cue()) and, where it can leave, `out` (blurs away). Works in every style.
 import React, {createContext, useContext, useId, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile} from 'remotion';
+import {AbsoluteFill, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile} from 'remotion';
 import {loadFont as loadHand} from '@remotion/google-fonts/Kalam';
 import {loadFont as loadType} from '@remotion/google-fonts/SpecialElite';
 import {loadFont as loadNews} from '@remotion/google-fonts/OldStandardTT';
@@ -686,6 +686,11 @@ const mercY = (lat: number) => {
   return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2;
 };
 
+const SPEED_ = STYLE.motion?.speed ?? 1;
+const CAM_EZ = Easing.bezier(0.45, 0, 0.25, 1);
+const camEase = (t: number, a: number, d: number) =>
+  interpolate(t, [a, a + d / SPEED_], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: CAM_EZ});
+
 // Lon/lat -> screen px inside a MapView (for custom overlays).
 export const useMap = () => {
   const m = useContext(MapCtx);
@@ -710,7 +715,8 @@ export const MapView: React.FC<{map: MapData; at: number; out?: number; cam?: {a
   const keys = cam?.length ? cam : [{at, lon: (w0 + e0) / 2, lat: (s0 + n0) / 2, zoom: 1}];
   let lon = keys[0].lon, lat = keys[0].lat, zoom = keys[0].zoom ?? 1;
   for (const k of keys.slice(1)) {
-    const p = ease(t, k.at, k.d ?? 1.6);
+    // camera moves ease in AND out (no jolt at the start of a move, smooth hand-over between keys)
+    const p = camEase(t, k.at, k.d ?? 1.6);
     lon = lerp(lon, k.lon, p);
     lat = lerp(lat, k.lat, p);
     zoom = lerp(zoom, k.zoom ?? zoom, p);
@@ -718,6 +724,8 @@ export const MapView: React.FC<{map: MapData; at: number; out?: number; cam?: {a
   zoom *= 1 + drift * Math.max(0, t - at);
   const cover = Math.max(W / map.w, H / map.h);
   const s = cover * zoom;
+  const zMax = Math.max(...keys.map((k) => k.zoom ?? 1));
+  const base = useMemo(() => cover * zMax * 1.15, [cover, zMax]);
   const cx = X(lon), cy = Y(lat);
   const xy = (lo: number, la: number): [number, number] => [CX + (X(lo) - cx) * s, CY + (Y(la) - cy) * s];
   const proj = useMemo(() => ({xy, s, map}), [lon, lat, s, map]);
@@ -725,7 +733,10 @@ export const MapView: React.FC<{map: MapData; at: number; out?: number; cam?: {a
   const lp = labelsAt === undefined ? 1 : ease(t, labelsAt, 0.6);
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: map.colors?.sea ?? '#a9d2e0', opacity: o, filter: blurF(blur)}}>
-      <Img src={staticFile(map.src)} style={{position: 'absolute', left: CX - cx * s, top: CY - cy * s, width: map.w * s, height: map.h * s, maxWidth: 'none'}} />
+      {/* drawn once at a fixed size (sharp at the deepest zoom) and moved with a GPU transform: resizing the
+          big SVG every frame re-rasterised it and made the map judder */}
+      <Img src={staticFile(map.src)} style={{position: 'absolute', left: 0, top: 0, width: map.w * base, height: map.h * base, maxWidth: 'none',
+        transformOrigin: '0 0', transform: `translate3d(${CX - cx * s}px, ${CY - cy * s}px, 0) scale(${s / base})`, willChange: 'transform'}} />
       {/* printed-paper feel: fine grain and a soft vignette */}
       <svg width={W} height={H} style={{position: 'absolute', inset: 0, opacity: 0.16, mixBlendMode: 'multiply'}}>
         <filter id="map-grain"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves={2} seed={4} stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter>
