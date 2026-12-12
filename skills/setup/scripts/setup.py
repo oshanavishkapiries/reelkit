@@ -200,19 +200,29 @@ def main():
     # 3. Browser
     print("\n== 3/6 Browser for rendering")
     if not a.skip_browser:
-        chrome = a.chrome or find_chrome()
+        # Remotion's own Chrome Headless Shell is the default: system Chrome failed to load video clips
+        # mid-render (net::ERR_FAILED). A system Chrome is used only with --chrome <path>, or as a fallback.
+        chrome = a.chrome
+        shell = None if chrome else remotion_shell()
         if chrome:
             cfg["browser"] = {"path": chrome, "mode": "chrome-for-testing", "source": "system"}
             line(OK, "system Chrome", chrome)
+        elif shell:
+            cfg["browser"] = {"path": None, "source": "remotion"}
+            line(OK, "Chrome Headless Shell", shell)
         elif not a.check:
-            print("  no system Chrome/Chromium found; downloading Remotion's Chrome Headless Shell")
+            print("  downloading Remotion's Chrome Headless Shell")
             r = run([rk.npx(), "remotion", "browser", "ensure"], cwd=rk.ENGINE, env={**os.environ, "RK_PROJECT": str(rk.ROOT)})
-            if r.returncode:
-                failed = True
-                line(NO, "browser", "download failed; install Google Chrome and re-run setup")
-            else:
+            if not r.returncode:
                 cfg["browser"] = {"path": None, "source": "remotion"}
                 line(OK, "Chrome Headless Shell", "downloaded by Remotion")
+            elif find_chrome():
+                chrome = find_chrome()
+                cfg["browser"] = {"path": chrome, "mode": "chrome-for-testing", "source": "system"}
+                line(OK, "system Chrome (fallback)", chrome)
+            else:
+                failed = True
+                line(NO, "browser", "download failed; install Google Chrome and re-run setup")
         else:
             src = (cfg.get("browser") or {}).get("source")
             line(OK if src else NO, "browser", src or "none found")

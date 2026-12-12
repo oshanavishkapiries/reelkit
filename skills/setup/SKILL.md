@@ -28,7 +28,7 @@ Run scripts from there.
 | Remotion 4 + React | `engine/node_modules` | `npm install` |
 | roughjs (hand-drawn shapes) | `engine/node_modules` | same `npm install` |
 | Icon pack: Simple Icons | `engine/node_modules/simple-icons` | same `npm install`. 3000+ tech brand logos (CC0), used by `<TechIcon>`. Offline, no API. Search it with `tools/icons/icons.py`. |
-| Browser | system Chrome, else Remotion's Chrome Headless Shell | Uses an existing Google Chrome or Chromium first. `--chrome <path>` forces one. |
+| Browser | Remotion's Chrome Headless Shell, else system Chrome | Uses Remotion's own browser first (system Chrome failed to load video clips mid-render). `--chrome <path>` forces a system Chrome or Chromium. |
 | Chrome system libraries (Linux) | apt | Checked with `ldd`. Installs via apt when it can, otherwise prints the command. |
 | Kokoro TTS (kokoro-onnx), faster-whisper | `.reelkit/venv` | Uses `uv` if present. Works on Pythons without ensurepip. |
 | Voice models | `.reelkit/models` | Kokoro v1.0 (~330 MB), Whisper small.en (~480 MB) |
