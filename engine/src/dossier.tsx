@@ -9,12 +9,12 @@
 // text colours); sizes are px for a 1080 px short side, scaled by U. Every timed object takes `at`
 // (from cue()) and, where it can leave, `out` (blurs away). Works in every style.
 import React, {createContext, useContext, useId, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {AbsoluteFill, Img, staticFile} from 'remotion';
+import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile} from 'remotion';
 import {loadFont as loadHand} from '@remotion/google-fonts/Kalam';
 import {loadFont as loadType} from '@remotion/google-fonts/SpecialElite';
 import {loadFont as loadNews} from '@remotion/google-fonts/OldStandardTT';
 import {loadFont as loadGrot} from '@remotion/google-fonts/LibreFranklin';
-import {C, CX, CY, DISPLAY, FONT, H, STYLE, W} from './theme';
+import {C, CX, CY, DISPLAY, FONT, FPS, H, STYLE, W} from './theme';
 import {clamp01, ease, lerp, pop, useT} from './lib';
 import {leave, settle, timeWords, PenArrow} from './archive';
 
@@ -33,6 +33,19 @@ const D = {
   ...((STYLE.dossier ?? {}) as Record<string, any>),
 };
 const src_ = (s: string) => (/^https?:/.test(s) ? s : staticFile(s));
+const isVideo = (s: string) => /\.(mp4|webm|mov|m4v)(\?|$)/i.test(s);
+
+// A still or a moving clip in the same box. A video src (.mp4/.webm/.mov) plays muted from `at`
+// (absolute seconds), starting `start` s into the file, at `rate`; keep the file at least as long as
+// it is on screen (prepare clips with ffmpeg, pad the end with tpad if needed).
+const Pic: React.FC<{src: string; at: number; start?: number; rate?: number; style: React.CSSProperties}> = ({src, at, start = 0, rate = 1, style}) =>
+  isVideo(src) ? (
+    <Sequence from={Math.round(at * FPS)} layout="none">
+      <OffthreadVideo src={src_(src)} muted startFrom={Math.round(start * FPS)} playbackRate={rate} style={style} />
+    </Sequence>
+  ) : (
+    <Img src={src_(src)} style={style} />
+  );
 const SHADOW = '0 30px 50px -18px rgba(30,15,5,0.6), 0 8px 16px rgba(30,15,5,0.28)';
 
 const useBox = () => {
@@ -386,8 +399,8 @@ export const Caption: React.FC<{text: string; at: number; out?: number; flag?: s
 
 // One archival frame: the photo inside a hard-edged frame, toned (sepia / mono / faded / color) with a
 // faint flicker and an inner vignette, pushing in slowly. w x h px; appears with a quick fade at `at`.
-export const Footage: React.FC<{src: string; at: number; out?: number; w?: number; h?: number; tone?: Tone; pos?: string; push?: number; flicker?: boolean}> = ({
-  src, at, out, w = 900, h = 675, tone = 'faded', pos = 'center', push = 0.06, flicker = true,
+export const Footage: React.FC<{src: string; at: number; out?: number; w?: number; h?: number; tone?: Tone; pos?: string; push?: number; flicker?: boolean; start?: number; rate?: number}> = ({
+  src, at, out, w = 900, h = 675, tone = 'faded', pos = 'center', push = 0.06, flicker = true, start, rate,
 }) => {
   const t = useT();
   const p = ease(t, at, 0.3);
@@ -396,7 +409,7 @@ export const Footage: React.FC<{src: string; at: number; out?: number; w?: numbe
   const fl = flicker && tone !== 'color' ? 1 + 0.025 * Math.sin(t * 41) * Math.sin(t * 17.3) : 1;
   return (
     <div style={{position: 'relative', width: w * U, height: h * U, overflow: 'hidden', opacity: p * o, filter: blurF(blur), background: '#111'}}>
-      <Img src={src_(src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos,
+      <Pic src={src} at={at} start={start} rate={rate} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos,
         filter: `${toneFilter(tone)} brightness(${fl})`, transform: `scale(${1.02 + push * clamp01((t - at) / 8)})`}} />
       <div style={{position: 'absolute', inset: 0, boxShadow: `inset 0 0 ${90 * U}px rgba(0,0,0,${tone === 'color' ? 0.25 : 0.55})`}} />
     </div>
@@ -407,7 +420,7 @@ export const Footage: React.FC<{src: string; at: number; out?: number; w?: numbe
 // tall), and a Caption with a flag under the left frame. items: {src, at?, pos?, tone?}; the second one
 // may arrive later. caption / flag (stripe colours) / flagSrc. Put it first in the scene; it fills the frame.
 export const ArchiveScreen: React.FC<{
-  items: {src: string; at?: number; pos?: string; tone?: Tone}[]; at: number; out?: number; caption?: string; flag?: string[]; flagSrc?: string; tone?: Tone; aspect?: number;
+  items: {src: string; at?: number; pos?: string; tone?: Tone; start?: number; rate?: number}[]; at: number; out?: number; caption?: string; flag?: string[]; flagSrc?: string; tone?: Tone; aspect?: number;
 }> = ({items, at, out, caption, flag, flagSrc, tone = 'faded', aspect = 4 / 3}) => {
   const t = useT();
   const [o] = leave(t, out, 0.3);
@@ -424,7 +437,7 @@ export const ArchiveScreen: React.FC<{
     <AbsoluteFill style={{background: D.frame, opacity: o}}>
       {items.map((it, i) => (
         <div key={i} style={{position: 'absolute', left: (wide ? left + i * (boxW + gap) : left) * U, top: (wide ? top : top + i * (boxH + gap)) * U}}>
-          <Footage src={it.src} at={it.at ?? at} w={boxW} h={boxH} tone={it.tone ?? tone} pos={it.pos} />
+          <Footage src={it.src} at={it.at ?? at} w={boxW} h={boxH} tone={it.tone ?? tone} pos={it.pos} start={it.start} rate={it.rate} />
         </div>
       ))}
       {caption && (
@@ -438,8 +451,8 @@ export const ArchiveScreen: React.FC<{
 
 // A full-bleed photo (the hero shot of the machine, a place): fills the frame, slow push from `from` to
 // `to` scale while panning by (dx, dy) px, soft vignette. Put it first in the scene.
-export const FullPhoto: React.FC<{src: string; at: number; out?: number; from?: number; to?: number; dx?: number; dy?: number; pos?: string; tone?: Tone; dur?: number}> = ({
-  src, at, out, from = 1.04, to = 1.14, dx = 0, dy = 0, pos = 'center', tone = 'color', dur = 8,
+export const FullPhoto: React.FC<{src: string; at: number; out?: number; from?: number; to?: number; dx?: number; dy?: number; pos?: string; tone?: Tone; dur?: number; start?: number; rate?: number}> = ({
+  src, at, out, from = 1.04, to = 1.14, dx = 0, dy = 0, pos = 'center', tone = 'color', dur = 8, start, rate,
 }) => {
   const t = useT();
   const p = clamp01((t - at) / dur);
@@ -447,7 +460,7 @@ export const FullPhoto: React.FC<{src: string; at: number; out?: number; from?: 
   if (t < at - 0.05 || o <= 0) return null;
   return (
     <AbsoluteFill style={{overflow: 'hidden', opacity: o, filter: blurF(blur), background: D.frame}}>
-      <Img src={src_(src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, filter: toneFilter(tone),
+      <Pic src={src} at={at} start={start} rate={rate} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, filter: toneFilter(tone),
         transform: `translate(${dx * p * U}px, ${dy * p * U}px) scale(${lerp(from, to, p)})`}} />
       <AbsoluteFill style={{background: 'radial-gradient(ellipse 85% 75% at 50% 50%, transparent 55%, rgba(0,0,0,0.42) 100%)'}} />
     </AbsoluteFill>
@@ -534,8 +547,8 @@ export const DocPage: React.FC<{at: number; out?: number; w?: number; h?: number
 
 // A photo print laid on a document or the desk: white border, soft shadow, toned. Settles at `at`.
 // children are drawn over the photo (a Measure, a Callout; px from the print's top-left).
-export const Print: React.FC<{src: string; at: number; out?: number; w?: number; h?: number; rotate?: number; tone?: Tone; pos?: string; border?: number; children?: React.ReactNode}> = ({
-  src, at, out, w = 760, h = 470, rotate = 0, tone = 'sepia', pos = 'center', border = 14, children,
+export const Print: React.FC<{src: string; at: number; out?: number; w?: number; h?: number; rotate?: number; tone?: Tone; pos?: string; border?: number; start?: number; rate?: number; children?: React.ReactNode}> = ({
+  src, at, out, w = 760, h = 470, rotate = 0, tone = 'sepia', pos = 'center', border = 14, start, rate, children,
 }) => {
   const t = useT();
   const p = settle(t, at);
@@ -545,7 +558,7 @@ export const Print: React.FC<{src: string; at: number; out?: number; w?: number;
     <div style={{position: 'relative', width: w * U, height: h * U, padding: border * U, background: '#fdfdfb', boxShadow: SHADOW, opacity: clamp01(p * 2) * o, filter: blurF(blur),
       transform: `translateY(${(1 - p) * -50 * U}px) rotate(${rotate + (1 - p) * 3}deg) scale(${1.05 - 0.05 * p})`}}>
       <div style={{position: 'relative', width: '100%', height: '100%', overflow: 'hidden'}}>
-        <Img src={src_(src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, filter: toneFilter(tone)}} />
+        <Pic src={src} at={at} start={start} rate={rate} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, filter: toneFilter(tone)}} />
       </div>
       <div style={{position: 'absolute', left: border * U, top: border * U}}>{children}</div>
     </div>
@@ -631,8 +644,8 @@ export const Clipping: React.FC<{
 
 // An old television set with a curved screen showing `src` (toned, scanlines, glass glare) or children.
 // w px (the set); slides up and settles at `at`.
-export const OldTV: React.FC<{at: number; out?: number; w?: number; src?: string; tone?: Tone; pos?: string; children?: React.ReactNode}> = ({
-  at, out, w = 900, src, tone = 'mono', pos = 'center', children,
+export const OldTV: React.FC<{at: number; out?: number; w?: number; src?: string; tone?: Tone; pos?: string; start?: number; rate?: number; children?: React.ReactNode}> = ({
+  at, out, w = 900, src, tone = 'mono', pos = 'center', start, rate, children,
 }) => {
   const t = useT();
   const p = settle(t, at);
@@ -644,7 +657,7 @@ export const OldTV: React.FC<{at: number; out?: number; w?: number; src?: string
       background: 'linear-gradient(160deg, #5a4a3a, #2b2219)', borderRadius: 30 * U, boxShadow: SHADOW}}>
       <div style={{position: 'absolute', left: 50 * U, top: 60 * U, width: sw * U, height: sh * U, borderRadius: '9% / 11%', overflow: 'hidden', background: '#202422',
         boxShadow: `0 0 0 ${16 * U}px #1a1612, inset 0 0 ${60 * U}px rgba(0,0,0,0.8)`}}>
-        {src ? <Img src={src_(src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, filter: `${toneFilter(tone)} brightness(${1.05 + 0.04 * Math.sin(t * 50)})`}} /> : children}
+        {src ? <Pic src={src} at={at} start={start} rate={rate} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, filter: `${toneFilter(tone)} brightness(${1.05 + 0.04 * Math.sin(t * 50)})`}} /> : children}
         <div style={{position: 'absolute', inset: 0, background: `repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 ${2 * U}px, transparent ${2 * U}px ${5 * U}px)`}} />
         <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.22), transparent 45%)'}} />
         <div style={{position: 'absolute', inset: 0, boxShadow: `inset 0 0 ${80 * U}px rgba(0,0,0,0.75)`}} />
