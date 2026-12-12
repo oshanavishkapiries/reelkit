@@ -44,13 +44,6 @@ Not needed for anything above; it lets agents generate media that free libraries
 4. Check: `python3 tools/openrouter/openrouter.py status` shows the key, the credit left and the limit. `setup.py --check` reports whether a key is set (offline).
 Never ask the user to paste a key into the chat; they edit `.env` themselves. Never print or log a key.
 
-## Optional: AWS Lambda render (render in the cloud)
-
-Not needed: videos render locally by default. With it, the render step can render on Remotion Lambda (a 3 min video in about a minute instead of many), download the file and delete what it put in S3. AWS bills per use; small renders usually fit the Lambda free tier.
-1. `python3 tools/lambda/lambda_render.py status` prints the one-time AWS console steps: a policy and the role `remotion-lambda-role` (`policy role`), an IAM user with the user policy (`policy user`) and its access key.
-2. The user puts `REMOTION_AWS_ACCESS_KEY_ID`, `REMOTION_AWS_SECRET_ACCESS_KEY` and `REMOTION_AWS_REGION` in `.env` themselves.
-3. `python3 tools/lambda/lambda_render.py setup` creates the function and the bucket; `status` then says READY and shows the account concurrency limit (new accounts are often limited to 10 parallel functions: slower, still works; AWS Service Quotas can raise it).
-
 ## Flags
 
 - `--skip-voice`: no TTS or Whisper. Scenes and render still work, but with draft timing and no audio.

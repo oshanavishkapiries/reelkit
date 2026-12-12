@@ -46,24 +46,6 @@ def config():
     return read_json(CONFIG) if CONFIG.exists() else {}
 
 
-def load_env():
-    """Read <repo>/.env (keys for the optional cloud tools) into os.environ; real environment
-    variables win. Returns the path. Never print the values."""
-    p = ROOT / ".env"
-    if p.exists():
-        for line in p.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            k, v = line.split("=", 1)
-            k, v = k.strip().removeprefix("export ").strip(), v.strip()
-            if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
-                v = v[1:-1]
-            if v and k not in os.environ:
-                os.environ[k] = v
-    return p
-
-
 def save_config(d):
     write_json(CONFIG, d)
 

@@ -185,7 +185,7 @@ def main():
     # 2. Remotion engine
     print("\n== 2/6 Remotion engine and icon pack (engine/node_modules)")
     nm = rk.ENGINE / "node_modules"
-    need = ["remotion", "roughjs", "simple-icons", "@remotion/lambda"]  # an older install may lack the newer packages: npm install adds them
+    need = ["remotion", "roughjs", "simple-icons"]  # an older install may lack the newer packages: npm install adds them
     if any(not (nm / n).exists() for n in need) and not a.check:
         r = run([rk.npx().replace("npx", "npm"), "install", "--no-audit", "--no-fund"], cwd=rk.ENGINE)
         if r.returncode:
@@ -273,10 +273,6 @@ def main():
              + "; check credit: python3 tools/openrouter/openrouter.py status")
     else:
         line(WARN, "OpenRouter (optional)", "no key; to generate images/clips/voices add OPENROUTER_API_KEY to .env (see .env.example)")
-    if keys.get("REMOTION_AWS_ACCESS_KEY_ID") or keys.get("AWS_ACCESS_KEY_ID"):
-        line(OK, "AWS Lambda render keys", "in .env; check: python3 tools/lambda/lambda_render.py status")
-    else:
-        line(WARN, "Lambda render (optional)", "no AWS keys; to render on AWS Lambda see python3 tools/lambda/lambda_render.py status")
 
     if not a.check:
         rk.save_config(cfg)

@@ -24,8 +24,6 @@ Ask the user for anything not already given (question tool if your agent has one
   - `vp9` (WebM)
   - `prores` (MOV, for further editing)
 
-- **Where to render**, only when Lambda is set up: run `python3 tools/lambda/lambda_render.py status` (exit 0 and `READY` = set up). If it is ready, ask: **local** (free, on this machine, minutes) or **AWS Lambda** (fast, about a minute for a few minutes of video, billed by AWS per use, usually cents or free-tier). If it isn't set up, render locally and don't ask; mention Lambda only if the user asks for a faster render.
-
 Also confirm in one line that the user has approved the scenes in Studio. A render takes minutes, so don't start one on unapproved scenes.
 
 ## 2. Thumbnail (the agent designs it, before rendering)
@@ -64,14 +62,6 @@ python3 skills/video-render/scripts/render.py <slug> --out "<folder>" [--name <f
 - To make it faster, cut costly effects in scenes (big blurs, drop-shadows, the grain filter) or shorten the video.
 - The thumbnail renders first (seconds), so a broken thumbnail shows up before the long video render. If it fails, the video render still continues (fix it, then run `thumbnail.py <slug> --out "<folder>"`). `--thumbnail-format jpg` gives a smaller file; YouTube thumbnails must be under 2 MB, and `render.py` warns when they aren't.
 - Report the progress lines (`Rendered x/y`) when the user asks.
-
-**On AWS Lambda** (only if the user chose it in step 1): add `--on lambda` to the same command.
-- The scenes are uploaded as a temporary site to the S3 bucket, rendered by many Lambda functions in parallel, and the finished file is **downloaded to the output folder** like a local render.
-- Then the script **deletes the render and the site from S3** automatically, also when the render fails. Renders carry a 1-day expiry as a safety net. `--keep-s3` keeps them (only for debugging).
-- `--concurrency N` here means parallel functions. Without it the script stays under the account limit (new AWS accounts: 10).
-- The thumbnail still renders locally (seconds).
-- The script prints `LAMBDA cost $… (n functions, …s on AWS), S3 cleaned (… MB deleted)`: tell the user the cost.
-- If a render was interrupted (Ctrl+C, network), run `python3 tools/lambda/lambda_render.py cleanup` to delete what is left in S3. If Lambda fails, the local render still works: drop `--on lambda`.
 
 ## 4. Deliver
 
